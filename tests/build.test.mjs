@@ -4,6 +4,7 @@ import {mkdtemp, mkdir, readFile, writeFile, rm, unlink} from 'node:fs/promises'
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {buildSite} from '../scripts/build.mjs';
+import {fileURLToPath} from 'node:url';
 
 test('發布 CSS 保留順序與相對資源路徑，外觀腳本在編碼宣告後、樣式之前', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'mabi-css-'));
@@ -89,4 +90,17 @@ test('發布頁預載完整模組鏈與資料、先輸出技能列，JSON 精簡
   const packed = await readFile(path.join(output,'data/skills.json'),'utf8');
   assert.deepEqual(JSON.parse(packed),data);
   assert.ok(packed.length<JSON.stringify(data,null,2).length);
+});
+
+test('技能頁發布時預先輸出修練加成區，資料載入不會把頁面往下推', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'mabi-bonus-'));
+  t.after(() => rm(root, {recursive:true, force:true}));
+  const output = path.join(root, 'output');
+  await buildSite(fileURLToPath(new URL('../dist/', import.meta.url)), output);
+  const html = await readFile(path.join(output, 'index.html'), 'utf8');
+  const panel = html.match(/<div id="bonus-controls">([\s\S]*?)<\/div>\s*<\/section>/)?.[1] ?? '';
+  for (const id of ['potion', 'count-event', 'equipment', 'location', 'value-pet', 'value-event']) assert.ok(panel.includes(`id="${id}"`), `缺少 ${id}`);
+  const {COUNT_BONUSES} = await import('../dist/bonuses.js');
+  assert.equal((panel.match(/data-bonus="/g) || []).length, COUNT_BONUSES.length);
+  assert.ok(!html.includes('<div id="bonus-controls"></div>'));
 });

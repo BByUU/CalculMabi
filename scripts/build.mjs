@@ -5,6 +5,8 @@ import {mkdir, readFile, readdir, writeFile, unlink} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {skillNavigationMarkup} from '../dist/skill-navigation.js';
+import {bonusControlsMarkup} from '../dist/bonus-controls.js';
+import {defaultBonusSettings} from '../dist/bonuses.js';
 
 
 function prepareHtml(html, file, contents) {
@@ -30,6 +32,8 @@ function prepareHtml(html, file, contents) {
   // Render the full tab row before data arrives to avoid shifting the page.
   const skills = skillNavigationMarkup().replaceAll('<button ', '<button disabled ');
   html = html.replace(/(<nav\b[^>]*\bid="skill-nav"[^>]*>)[\s\S]*?(<\/nav>)/, `$1${skills}$2`);
+  // The bonus panel sits above the results; render its default state so data loading cannot push the page down.
+  html = html.replace('<div id="bonus-controls"></div>', () => `<div id="bonus-controls">${bonusControlsMarkup({skillId:'blacksmith', ...defaultBonusSettings()})}</div>`);
   if (file === 'erg.html' && html.includes('id="weapon-nav"') && contents.has('data/erg.json')) {
     const {weapons} = JSON.parse(contents.get('data/erg.json'));
     const buttons = weapons.map(w => `<button disabled type="button" class="skill-button" data-weapon="${escapeHtml(w.id)}" aria-pressed="false">${weaponIcon(w.id)}<span>${escapeHtml(w.name)}</span></button>`).join('');
