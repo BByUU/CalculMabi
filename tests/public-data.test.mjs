@@ -64,3 +64,14 @@ test('公開升段資料只保留現行成品配方與有效 NPC 選項', () => 
     for (const material of recipe.materials) only(material, ['name', 'quantity']);
   }
 });
+
+test('公開農場資料只包含作物價值、模型摘要與委託獎勵分布', () => {
+  const data = read('farm');
+  only(data, ['schemaVersion', 'crops', 'plan', 'commissions']);
+  for (const crop of data.crops) only(crop, ['id', 'name', 'seed', 'value']);
+  only(data.plan, ['rounds', 'boost', 'profit', 'fertility', 'energy']);
+  for (const commission of data.commissions) {
+    only(commission, ['id', 'name', 'uses', 'req', 'rewards']);
+    for (const pair of commission.rewards) assert.ok(pair.length === 2 && pair.every(Number.isFinite));
+  }
+});

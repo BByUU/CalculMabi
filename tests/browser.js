@@ -2,6 +2,7 @@ import {simulateErg, materialsBySlot, materialCosts, formatGold, materialStacks}
 import {formatNumber} from '/format.js';
 import {CATEGORIES, TRAITS, defaultTraitPlan, calculateTraits} from '/traits-calculator.js';
 import {SUB_SKILLS, defaultKnightsPlan, calculateKnights, formatDuration} from '/knights-calculator.js';
+import {evaluateAll, defaultCropValues} from '/farm-calculator.js';
 const frame=document.getElementById('app'), report=document.getElementById('results');
 let assertions=0, timing='';
 // Hidden or backgrounded windows can stop producing frames; never wait on one indefinitely.
@@ -25,7 +26,7 @@ async function open(page,ready) {
 }
 document.getElementById('run').addEventListener('click',async()=>{
   const button=document.getElementById('run');button.disabled=true;assertions=0;
-  const keys=['mabi-erg-v1','mabi-stardust-plan-v1','mabi-traits-v1','mabi-traits-order','mabi-knights-v1'];
+  const keys=['mabi-erg-v1','mabi-stardust-plan-v1','mabi-traits-v1','mabi-traits-order','mabi-knights-v1','mabi-farm-v1'];
   const stored=keys.map(key=>[key,localStorage.getItem(key)]);
   keys.forEach(key=>localStorage.removeItem(key));report.textContent='測試中…';
   try {
@@ -259,7 +260,36 @@ document.getElementById('run').addEventListener('click',async()=>{
     assert(knightControls.every(node=>kn.contains(node)),'副技能控制項不重建');
     same(JSON.parse(localStorage.getItem('mabi-knights-v1')).subSkills['increase-magic-defense'].level,15,'記住副技能等級');
     kn.getElementById('kn-reset').click();knightPlan=defaultKnightsPlan();verifyKnights();
-    report.textContent='星塵、特性與騎士團測試通過。技能測試中…';
+    report.textContent='星塵、特性與騎士團測試通過。農場測試中…';
+
+    const fm=await open('farm.html',d=>d.querySelectorAll('[data-commission]').length===30&&d.getElementById('fm-summary').textContent);
+    const farmData=await (await fetch('/data/farm.json')).json();
+    let farmValues=defaultCropValues(farmData.crops);
+    function verifyFarm() {
+      for (const row of evaluateAll(farmData,farmValues).rows) {
+        const node=fm.querySelector(`[data-commission="${row.id}"]`);
+        same(node.dataset.verdict,row.verdict,`委託 ${row.id} 建議`);
+        same(node.querySelector('[data-cell="cost"]').textContent,formatNumber(Math.round(row.cost)),`委託 ${row.id} 成本`);
+        same(node.querySelector('[data-cell="daily"]').textContent,row.verdict==='deliver'?formatNumber(Math.round(row.daily)):'—',`委託 ${row.id} 每日期望`);
+      }
+    }
+    verifyFarm();
+    const farmInputs=[...fm.querySelectorAll('input,select')];
+    const okra=fm.querySelector('[data-crop="okra"]');
+    okra.focus();change(okra,'0','input');farmValues.okra=0;verifyFarm();
+    same(fm.activeElement,okra,'作物價值保留焦點');
+    assert(farmInputs.every(node=>fm.contains(node)),'作物價值不重建輸入框');
+    same(JSON.parse(localStorage.getItem('mabi-farm-v1')).values.okra,0,'記住作物價值');
+    change(okra,'','input');assert(!fm.getElementById('fm-error').hidden,'空白作物價值顯示錯誤');verifyFarm();
+    fm.getElementById('fm-reset').click();farmValues=defaultCropValues(farmData.crops);verifyFarm();
+    assert(fm.getElementById('fm-error').hidden,'重設清除錯誤');
+    // With default values 委託 23 costs 70,000 gold.
+    const pick=fm.getElementById('fm-decide-commission'), reward=fm.getElementById('fm-decide-reward');
+    change(pick,'23');change(reward,'70000','input');
+    assert(fm.getElementById('fm-decide-result').textContent.startsWith('交貨'),'獎勵達成本顯示交貨');
+    change(reward,'65000','input');
+    assert(fm.getElementById('fm-decide-result').textContent.startsWith('洗獎勵'),'獎勵低於成本顯示洗');
+    report.textContent='星塵、特性、騎士團與農場測試通過。技能測試中…';
 
     const reading=await open('reading.html',d=>d.readyState==='complete'&&d.querySelectorAll('.reading-cell').length===91);
     for(const cell of reading.querySelectorAll('.reading-cell')) {
