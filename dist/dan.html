@@ -6,11 +6,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#16333e">
-  <meta name="description" content="瑪奇小算盤 CalculMabi：依考試目標計算打鐵、衣物製作、稀原工學與魔法製造的升段備料。">
+  <meta name="description" content="瑪奇小算盤 CalculMabi：依考試目標計算打鐵、衣物製作、稀原工學與魔法製造升段所需材料。">
   <meta name="application-name" content="瑪奇小算盤 CalculMabi">
   <meta property="og:site_name" content="瑪奇小算盤 CalculMabi">
   <meta property="og:title" content="升段材料｜瑪奇小算盤 CalculMabi">
-  <meta property="og:description" content="瑪奇小算盤 CalculMabi：依考試目標計算打鐵、衣物製作、稀原工學與魔法製造的升段備料。">
+  <meta property="og:description" content="瑪奇小算盤 CalculMabi：依考試目標計算打鐵、衣物製作、稀原工學與魔法製造升段所需材料。">
   <title>升段材料｜瑪奇小算盤 CalculMabi</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./dan.css">
@@ -23,7 +23,7 @@
   <script type="module" src="./dan-app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">跳到升段材料</a>
+  <a class="skip-link" href="#main">跳至升段材料</a>
   <nav class="category-nav" aria-label="大分類"><a href="./" aria-current="true">技能 <small>SKILLS</small></a><a href="./erg.html">聚能 <small>ERG</small></a><a href="./stardust.html">星塵 <small>STARDUST</small></a><a href="./traits.html">特性 <small>TRAITS</small></a><a href="./knights.html">騎士團 <small>KNIGHTS</small></a><a href="./farm.html">農場 <small>FARM</small></a><a href="./reading.html">讀書型技能 <small>READING</small></a><button id="theme-toggle" class="theme-toggle" type="button" aria-label="黑暗模式" aria-pressed="false" title="切換為黑暗模式"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>黑暗模式</span></button></nav>
 
 <nav id="skill-nav" class="subcategory-nav" aria-label="選擇升段技能"></nav>
@@ -36,7 +36,7 @@
     <div id="npc-exam" class="npc-exam" hidden></div>
     <section id="round-exam" class="round-exam" aria-label="分階段製作" hidden>
       <div id="round-choices" class="round-choices"></div>
-      <p class="round-footer">每階段單選，材料分階段顯示；固定用量不含製作失敗追加耗材。</p>
+      <p class="round-footer">各階段限選一項目標，所需材料依階段分別列示；用量以製作成功為前提，不含失敗所增加之耗材。</p>
     </section>
     <section class="dan-shopping" aria-labelledby="shopping-title">
       <div class="shopping-heading"><h2 id="shopping-title">預估材料・含結尾</h2><span id="selection-count" aria-live="polite"></span></div>

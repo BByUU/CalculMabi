@@ -14,7 +14,7 @@ function trainingHelp(sub) {
   const link = 'https://forum.gamer.com.tw/C.php?bsn=7422&snA=230214';
   const content = ['魔法反制', '守護者的誓約'].includes(sub.name)
     ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(link)}</a>`
-    : sub.name === '復活的權杖' ? '轉成聖詠去衰落的沼澤，角色吃克拉班的樹液防毒，寵物泡毒池' : '';
+    : sub.name === '復活的權杖' ? '切換為聖詠後進入衰落的沼澤；角色使用克拉班的樹液防止中毒，並使寵物停留於毒池內。' : '';
   return content ? `<details class="kn-help"><summary aria-label="${sub.name}修練方式">?</summary><div class="kn-help-content">${content}</div></details>` : '';
 }
 
@@ -37,7 +37,7 @@ try {
 
 function mount() {
   $('kn-mains').innerHTML = MAIN_SKILLS.map(main => `<section class="kn-panel" aria-labelledby="kn-${main.id}-heading">
-    <div class="kn-section-heading"><h2 id="kn-${main.id}-heading">${main.name}</h2><span>冷卻 ${main.cooldown} 秒</span><div class="kn-intervals">${main.id === 'shield-of-trust' ? '<label class="kn-interval"><input type="checkbox" data-three-people>一次三人（福音傳遞、恢復祈禱、復原祈禱每次算 3 次）</label>' : ''}${main.id === 'divine-link' ? FARM_FIELDS.map(field => `<label class="kn-interval">${field.id === 'perMinute' ? '聖光顯靈' : ''}${field.label}<input type="number" min="${field.min}" max="${field.max}" step="0.1" inputmode="decimal" data-farm="${field.id}" aria-label="聖光顯靈${field.label}（${field.unit}）">${field.unit}</label>`).join('') : ''}${main.timers.map(timer => `<label class="kn-interval">${timer.label}<input type="number" min="0.1" max="86400" step="0.1" inputmode="decimal" data-interval="${timer.id}" aria-label="${main.name}${timer.label}間隔（秒）">秒</label>`).join('')}</div></div>
+    <div class="kn-section-heading"><h2 id="kn-${main.id}-heading">${main.name}</h2><span>冷卻 ${main.cooldown} 秒</span><div class="kn-intervals">${main.id === 'shield-of-trust' ? '<label class="kn-interval"><input type="checkbox" data-three-people>同時修練三人（福音傳遞、恢復祈禱、復原祈禱每次施放計為 3 次）</label>' : ''}${main.id === 'divine-link' ? FARM_FIELDS.map(field => `<label class="kn-interval">${field.id === 'perMinute' ? '聖光顯靈' : ''}${field.label}<input type="number" min="${field.min}" max="${field.max}" step="0.1" inputmode="decimal" data-farm="${field.id}" aria-label="聖光顯靈${field.label}（${field.unit}）">${field.unit}</label>`).join('') : ''}${main.timers.map(timer => `<label class="kn-interval">${timer.label}<input type="number" min="0.1" max="86400" step="0.1" inputmode="decimal" data-interval="${timer.id}" aria-label="${main.name}${timer.label}間隔（秒）">秒</label>`).join('')}</div></div>
     <div class="table-scroll"><table class="kn-table">
       <thead><tr><th scope="col">副技能</th><th scope="col">等級</th><th scope="col">目前修練值</th><th scope="col">每次</th><th scope="col">目前等級</th><th scope="col">升到 Lv.${MAX_LEVEL}</th></tr></thead>
       <tbody>${main.subSkills.map(sub => `<tr data-sub="${sub.id}"><th scope="row"><span class="kn-name"><img class="kn-icon" src="./assets/knights/${sub.id}.webp" width="26" height="26" alt="" loading="lazy" decoding="async">${sub.name}</span>${trainingHelp(sub)}<small data-cell="condition"></small></th><td data-label="等級"><input data-level="${sub.id}" inputmode="numeric" aria-label="${sub.name}目前等級" value="1"></td><td data-label="目前修練值"><span class="kn-progress"><input type="number" min="0" max="99.99" step="0.01" inputmode="decimal" placeholder="0" data-progress="${sub.id}" aria-label="${sub.name}目前修練值（%）">%</span></td><td data-label="每次" data-cell="gain"></td><td class="kn-time" data-label="目前等級" data-cell="next"></td><td data-label="升到 Lv.${MAX_LEVEL}" data-cell="max"></td></tr>`).join('')}</tbody>
@@ -53,7 +53,7 @@ function mount() {
 
 // Timed rows lead with the duration; counted-only rows show the success count alone; estimated rows show text only;
 // farmed rows add the kills and boss-room runs.
-const stepCell = (step, total = false) => step.estimate ? `${esc(step.estimate)}<small>預估${total ? `，${esc(step.note)}` : ''}</small>` : step.kills ? `${esc(formatDuration(step.seconds))}<small>${fmt(step.kills)} 隻・${fmt(step.runs)} 趟</small>` : step.seconds === null ? `${fmt(step.successes)} 次<small>只計次數</small>` : `${esc(formatDuration(step.seconds))}<small>${fmt(step.successes)} 次</small>`;
+const stepCell = (step, total = false) => step.estimate ? `${esc(step.estimate)}<small>預估${total ? `，${esc(step.note)}` : ''}</small>` : step.kills ? `${esc(formatDuration(step.seconds))}<small>${fmt(step.kills)} 隻・${fmt(step.runs)} 趟</small>` : step.seconds === null ? `${fmt(step.successes)} 次<small>僅計次數</small>` : `${esc(formatDuration(step.seconds))}<small>${fmt(step.successes)} 次</small>`;
 
 // Update text and control state in place; inputs stay mounted so focus and typing are kept.
 function patchRow(row) {
@@ -64,7 +64,7 @@ function patchRow(row) {
   node.classList.toggle('kn-maxed', row.maxed);
   cells.condition.textContent = row.maxed ? '已達最高等級' : `修練：${row.condition}`;
   cells.gain.textContent = row.maxed ? '—' : `${gainFormat.format(row.gain)}%`;
-  cells.next.innerHTML = row.maxed ? '已滿級' : stepCell(row.next);
+  cells.next.innerHTML = row.maxed ? '已達上限' : stepCell(row.next);
   cells.max.innerHTML = row.maxed ? '—' : stepCell(row.toMax, true);
 }
 
@@ -85,7 +85,7 @@ function update(changed = null) {
 function showErrors() {
   const invalid = [...$('kn-mains').querySelectorAll('[data-progress][aria-invalid="true"], [data-interval][aria-invalid="true"], [data-farm][aria-invalid="true"]')];
   $('kn-error').hidden = invalid.length === 0;
-  $('kn-error').textContent = invalid.length ? `請修正：${invalid.map(input => input.getAttribute('aria-label')).join('、')}。間隔須為 0.1 至 86,400 秒，修練值須為 0 至 99.99%，聖光顯靈每分鐘召喚須為 0.1 至 1,000 隻、每趟刷怪 1 至 1,440 分、收怪施放 0 至 1,440 分；其他欄位仍按上次有效值計算。` : '';
+  $('kn-error').textContent = invalid.length ? `請修正：${invalid.map(input => input.getAttribute('aria-label')).join('、')}。間隔須為 0.1 至 86,400 秒，修練值須為 0 至 99.99%，聖光顯靈每分鐘召喚須為 0.1 至 1,000 隻、每趟狩獵須為 1 至 1,440 分、集中與施放須為 0 至 1,440 分；其他欄位仍依前次有效值計算。` : '';
 }
 
 $('kn-mains').addEventListener('change', event => {

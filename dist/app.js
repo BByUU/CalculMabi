@@ -18,7 +18,7 @@ function controls(){
   $('current-progress').value=state.progress;
   $('train-to-30').checked=state.trainTo30;
   $('training-route').value=state.route;
-  $('training-route-note').textContent=state.route==='economy'?'以易取得、低階材料優先；樣本需商店取得。仍可自行勾選其他項目與配方，未依拍賣市價判定絕對最低價。':'保留原推薦項目，可使用高階或非商店樣本；配方與材料已重新核對。';
+  $('training-route-note').textContent=state.route==='economy'?'優先採用易於取得之低階材料，樣本以商店販售者為限。其他項目與配方可自行調整；本路線未納入拍賣市價比較。':'採用標準推薦項目，包含高階製作及非商店販售之樣本。';
   $('bonus-controls').innerHTML=bonusControlsMarkup(state);
 }
 function update(){
@@ -27,8 +27,8 @@ function update(){
   try{
     const b=bonuses(),previous=result;result=simulateSkill(skill,{...state,countMultiplier:b.count,valueMultiplier:b.value});$('error-message').hidden=true;
     $('combined-bonus').innerHTML=`${fmt(b.combined)}<span>×</span>`;
-    $('bonus-breakdown').textContent=`次數 ${fmt(b.count)}× · 經驗值 ${fmt(b.value)}×${b.rawCount>8?'（次數已封頂）':''}`;
-    $('summary').innerHTML=`<article class="stat-card"><span>項目達成次數</span><strong>${fmt(result.totalActions)}<small>次</small></strong><p>各項分別估算，未合併同次觸發</p></article><article class="stat-card"><span>已知所需材料</span><strong>${result.materials.length}<small>種</small></strong><p>${result.unknownTasks?`${result.unknownTasks} 項配方資料不完整`:'依所選配方的直接用量估算'}</p></article><article class="stat-card accent"><span>修練加成</span><strong>${fmt(b.combined)}<small>×</small></strong><p>次數 ${fmt(b.count)}× · 經驗值 ${fmt(b.value)}×</p></article>`;
+    $('bonus-breakdown').textContent=`次數 ${fmt(b.count)}× · 經驗值 ${fmt(b.value)}×${b.rawCount>8?'（次數倍率已達上限）':''}`;
+    $('summary').innerHTML=`<article class="stat-card"><span>項目達成次數</span><strong>${fmt(result.totalActions)}<small>次</small></strong><p>各項目獨立估算，未合併同次觸發</p></article><article class="stat-card"><span>已知所需材料</span><strong>${result.materials.length}<small>種</small></strong><p>${result.unknownTasks?`${result.unknownTasks} 項配方資料不完整`:'依所選配方之直接用量估算'}</p></article><article class="stat-card accent"><span>修練加成</span><strong>${fmt(b.combined)}<small>×</small></strong><p>次數 ${fmt(b.count)}× · 經驗值 ${fmt(b.value)}×</p></article>`;
     // Rebuild rows only when the rank range or completed-count column changes; other edits patch in place.
     const structure=JSON.stringify([state.skillId,state.route,state.startRank,state.targetRank,Number(state.progress)>0]);
     if(!previous||structure!==renderedStructure){plan();renderedStructure=structure;}else patchPlan(previous);
@@ -60,7 +60,7 @@ function usageHtml(t){
 }
 function plan(){
   stageNodes.clear();taskNodes.clear();
-  if(!result.stages.length){$('plan-panel').innerHTML='<div class="empty-state">已到達目標 Rank，無須追加修練。</div>';return;}
+  if(!result.stages.length){$('plan-panel').innerHTML='<div class="empty-state">已達目標 Rank，無須追加修練。</div>';return;}
   $('plan-panel').innerHTML=result.stages.map((s,i)=>{
     const hasCompleted=i===0&&Number(state.progress)>0;
     return `<section class="rank-card" data-rank="${s.rank}" aria-labelledby="rank-heading-${s.rank}">
@@ -101,8 +101,8 @@ function row(t,index){
   return `<tr class="${t.included?'':'dim'}" data-task-row="${t.id}"><td><label class="task-check"><input type="checkbox" data-task="${t.id}" ${t.included?'checked':''} aria-label="納入${esc(t.description)}"><span class="task-description">${esc(t.description)}</span></label></td><td><div class="task-recipe">${recipe}<small data-recipe-note>${esc(t.recipeNote??'')}</small></div></td><td>${fmt(t.baseValue)}</td><td>${fmt(t.maxCount)}</td>${index===0&&Number(state.progress)>0?`<td><input class="completed-input" data-completed="${t.id}" type="number" min="0" max="${t.maxCount}" step="1" value="${t.completed}" aria-label="${esc(t.description)}已計數次數"></td>`:''}<td class="action-number">${actionsHtml(t)}</td><td data-points>${fmt(t.points)}</td><td class="training-usage">${usageHtml(t)}</td></tr>`;
 }
 function materials(){
-  const missing=result.unknownTasks?`<p class="training-material-note">${result.unknownTasks} 項修練的材料未完整收錄，以下加總已知用量。</p>`:'';
-  $('materials-panel').innerHTML=missing+(result.materials.length?materialList(result.materials,'training-total-list'):`<p class="training-material-note">${result.unknownTasks?'目前沒有可加總的材料資料。':'無須追加材料。'}</p>`);
+  const missing=result.unknownTasks?`<p class="training-material-note">${result.unknownTasks} 項修練之材料資料未完整收錄，下列合計僅包含已知用量。</p>`:'';
+  $('materials-panel').innerHTML=missing+(result.materials.length?materialList(result.materials,'training-total-list'):`<p class="training-material-note">${result.unknownTasks?'目前無可合計之材料資料。':'無須追加材料。'}</p>`);
 }
 function events(){
   bindSkillNavigation('training',skillId=>{state={...state,...bonusesAfterSkillChange(state),skillId,progress:0,enabled:{},completed:{},recipes:{}};navigation();controls();update();});
@@ -133,13 +133,13 @@ function events(){
     if(el.id==='location')$('location-custom').closest('label').hidden=state.location!=='custom';
     update();
   });
-  $('plan-panel').addEventListener('change',event=>{const el=event.target;if(el.dataset.task)state.enabled[el.dataset.task]=el.checked;else if(el.dataset.recipe)state.recipes[el.dataset.recipe]=el.value;else if(el.dataset.completed){if(el.value===''||!el.checkValidity()){el.reportValidity();$('error-message').hidden=false;$('error-message').textContent='已計數次數請填 0 至該項上限的整數。';return;}state.completed[el.dataset.completed]=el.value;}update();});
+  $('plan-panel').addEventListener('change',event=>{const el=event.target;if(el.dataset.task)state.enabled[el.dataset.task]=el.checked;else if(el.dataset.recipe)state.recipes[el.dataset.recipe]=el.value;else if(el.dataset.completed){if(el.value===''||!el.checkValidity()){el.reportValidity();$('error-message').hidden=false;$('error-message').textContent='已計數次數須為 0 至該項目上限之整數。';return;}state.completed[el.dataset.completed]=el.value;}update();});
 }
 function registerTools(){
   if(!document.modelContext?.registerTool)return;
   const lifecycle=new AbortController();window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});
   const tool={name:'configure_training_simulation',title:'設定生活技能修練模擬',description:'設定已收錄技能及Rank區間，更新畫面。切換技能時重設技能限定加成，保留通用效果；重設既有進度與配方。',inputSchema:{type:'object',properties:{skillId:{type:'string',enum:data.skills.map(s=>s.id)},startRank:{type:'string',enum:RANKS},targetRank:{type:'string',enum:RANKS}},required:['skillId','startRank','targetRank'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute(input){
-    if(!input||typeof input!=='object'||Object.keys(input).some(k=>!['skillId','startRank','targetRank'].includes(k))||!data.skills.some(s=>s.id===input.skillId)||!RANKS.includes(input.startRank)||!RANKS.includes(input.targetRank)||RANKS.indexOf(input.startRank)>RANKS.indexOf(input.targetRank))throw new Error('請提供有效技能與升級區間。');
+    if(!input||typeof input!=='object'||Object.keys(input).some(k=>!['skillId','startRank','targetRank'].includes(k))||!data.skills.some(s=>s.id===input.skillId)||!RANKS.includes(input.startRank)||!RANKS.includes(input.targetRank)||RANKS.indexOf(input.startRank)>RANKS.indexOf(input.targetRank))throw new Error('請指定有效之技能與升級區間。');
     const next={...state,...(input.skillId===state.skillId?{}:bonusesAfterSkillChange(state)),...input,progress:0,enabled:{},completed:{},recipes:{}};calculateSkillBonuses(next.skillId,next);state=next;navigation();controls();update();
     return {skillId:state.skillId,ranks:result.stages.length,totalActions:result.totalActions,materials:result.materials,blockedStages:result.blockedStages};
   }};
@@ -149,7 +149,7 @@ async function init(){try{
   const response=await fetch('./data/skills.json');if(!response.ok)throw new Error('技能資料載入失敗，請重新整理頁面。');data=await response.json();
   if(!Array.isArray(data.skills)||!data.skills.length)throw new Error('技能資料格式不完整。');
   state=defaults(currentSkillRoute('training').skillId);
-  $('method-notes').innerHTML=`<p>每項新增修練值 = 基礎值 × 修練值倍率 × min（剩餘可計數上限，達成次數 × 次數倍率）。次數倍率最高 8 倍；每階預設以 100 修練值為目標；勾選「練到 30%」改以 30 為目標，排除目標 Rank 本身。每次操作不可拆分，實際新增修練值可能超過目標；30% 模式只估算各階部分修練的用量。</p><p>優先依建議項目與順序計算，再計入額外勾選的項目。省材料路線優先使用易取得材料，未比較即時市價；各項達成次數分別估算，尚未合併單次行動同時觸發的項目。</p><p>材料採每次投入的直接配方，失敗退還量未扣，缺漏不視為零耗材。結尾列只計結尾材料，需另備未完成品；前段製作、樣本價格與使用次數不列入材料合計。部分魔法製造配方資料不完整；中間產物與跨階再利用尚未抵扣。</p><p>既有修練值不隨新倍率重算。起始 Rank 已有進度時，請另填各項已計數以扣除上限。本頁不估算 AP、成功率、升段或大師修練。</p><p>同一技能的修練水擇一。細工與回音採擇一估算，其他裝備組合請填入實際總倍率。切換技能會重設技能限定效果；道具與活動倍率請依遊戲內顯示確認。</p><p>天使貓／深淵貓須對應才能，召喚並生效時提供修練經驗值 2 倍。農場工房限對應才能且已啟動的研究效果。</p>`;
+  $('method-notes').innerHTML=`<p>每項新增修練值 = 基礎值 × 修練值倍率 × min（剩餘可計數上限，達成次數 × 次數倍率）。次數倍率最高 8 倍；各階預設以 100 修練值為目標；勾選「僅修練至 30%」時改以 30 為目標，計算範圍不含目標 Rank 本身。操作次數以整數計算，實際新增修練值可能超出目標；30% 模式僅估算各階部分修練之用量。</p><p>計算時優先採用建議項目及其順序，其後計入額外勾選之項目。節省材料路線優先採用易於取得之材料，未納入即時市價比較；各項目達成次數獨立估算，未合併單次操作同時觸發之項目。</p><p>材料用量依各次操作之直接配方投入量計算，未扣除失敗退還量；資料缺漏之項目不以零耗材計。結尾項目僅計入結尾材料，未完成品須另行準備；前段製作、樣本價格及樣本使用次數均不列入材料合計。部分魔法製造配方資料尚不完整；中間產物及跨階再利用之材料未予抵扣。</p><p>既有修練值不因倍率變更而重新計算。起始 Rank 已有進度時，須填寫各項目之已計數次數，以扣除可計數上限。本頁未提供 AP、成功率、升段及大師修練之估算。</p><p>同一技能僅能選用一種修練水。細工與回音效果以擇一方式估算，其他裝備組合須填入實際總倍率。切換技能時，技能限定效果將予以重設；道具與活動倍率以遊戲內顯示為準。</p><p>天使貓／深淵貓須符合對應才能，於召喚且效果生效期間提供 2 倍修練經驗值。農場工房加成僅適用於對應才能且已啟動之研究效果。</p>`;
   navigation();controls();events();update();registerTools();
-}catch(error){$('error-message').hidden=false;$('error-message').textContent=error.message;$('plan-panel').innerHTML='<div class="empty-state">無法讀取技能資料。請透過網站網址開啟，並重新整理。</div>';}}
+}catch(error){$('error-message').hidden=false;$('error-message').textContent=error.message;$('plan-panel').innerHTML='<div class="empty-state">無法讀取技能資料。請確認已透過網站網址開啟，並重新整理頁面。</div>';}}
 init();

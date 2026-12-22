@@ -1,6 +1,6 @@
 {
   "checkedAt": "2026-10-03",
-  "region": "台灣遊戲資料核對／未對應項目保留 Mabinogi World Wiki",
+  "region": "台灣版本／未對應項目依 Mabinogi World Wiki",
   "note": "General inventory stack sizes; excludes material bags and shop bundles. Nonstackable item classes are identified separately from explicit Stack fields.",
   "items": {
     "鐵塊": {
@@ -229,13 +229,13 @@
       "stackSize": 100,
       "wikiTitle": "Antidote Potion",
       "sourceUrl": "https://wiki.mabinogiworld.com/index.php?title=Template%3ADataAntidote%20Potion&oldid=995481",
-      "basis": "game-data-verified"
+      "basis": "verified"
     },
     "中型生命與耐力藥水(效果50)": {
       "stackSize": 100,
       "wikiTitle": "HP & Stamina 50 Potion",
       "sourceUrl": "https://wiki.mabinogiworld.com/index.php?title=Template%3ADataHP%20%26%20Stamina%2050%20Potion&oldid=691492",
-      "basis": "game-data-verified"
+      "basis": "verified"
     },
     "被淨化的使徒精髓": {
       "stackSize": 100,
@@ -265,7 +265,7 @@
       "stackSize": 100,
       "wikiTitle": "Holy Water of Lymilark",
       "sourceUrl": "https://wiki.mabinogiworld.com/index.php?title=Holy%20Water%20of%20Lymilark&oldid=1035163",
-      "basis": "game-data-verified"
+      "basis": "verified"
     },
     "銀色小珠子": {
       "stackSize": 100,
@@ -427,7 +427,7 @@
       "stackSize": 100,
       "wikiTitle": "MP 50 Potion",
       "sourceUrl": "https://wiki.mabinogiworld.com/index.php?title=Template%3ADataMP%2050%20Potion&oldid=691500",
-      "basis": "game-data-verified"
+      "basis": "verified"
     },
     "鐵棒": {
       "stackSize": 1,
@@ -619,7 +619,7 @@
       "stackSize": 100,
       "wikiTitle": "Six-sided Die",
       "sourceUrl": "https://wiki.mabinogiworld.com/index.php?title=Template%3ADataSix-sided%20Die&oldid=714676",
-      "basis": "game-data-verified"
+      "basis": "verified"
     },
     "單手劍": {
       "stackSize": 1,
@@ -841,7 +841,7 @@
       "stackSize": 100,
       "wikiTitle": "Empty Bottle",
       "sourceUrl": "https://wiki.mabinogiworld.com/index.php?title=Template%3ADataEmpty%20Bottle&oldid=995404",
-      "basis": "game-data-verified"
+      "basis": "verified"
     },
     "木製鳥籠": {
       "stackSize": 1,

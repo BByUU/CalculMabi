@@ -53,7 +53,7 @@ function mount() {
   }).join('');
   const total = key => fmt(LEVEL_COSTS.reduce((n, step) => n + step[key], 0));
   $('tr-cost-total').innerHTML = `<th scope="row">Lv.1 → ${MAX_LEVEL} 合計</th><td>${total('points')}</td><td>${total('ap')}</td><td>${total('basic')}</td><td>${total('advanced')}</td><td></td>`;
-  $('tr-cost-caption').textContent = `單一特性由 Lv.1 升到 Lv.${MAX_LEVEL} 共需 ${total('points')} 璞黎點；只靠每週 ${fmt(WEEKLY_CAP)} 點上限，需 ${Math.ceil(LEVEL_COSTS.reduce((n, step) => n + step.points, 0) / WEEKLY_CAP)} 週。`;
+  $('tr-cost-caption').textContent = `單一特性由 Lv.1 升至 Lv.${MAX_LEVEL} 共需 ${total('points')} 璞黎點；僅以每週 ${fmt(WEEKLY_CAP)} 點之取得上限計算，需 ${Math.ceil(LEVEL_COSTS.reduce((n, step) => n + step.points, 0) / WEEKLY_CAP)} 週。`;
 }
 
 // Change only the affected controls and text; the input nodes stay mounted.
@@ -106,14 +106,14 @@ function update(changed = null) {
   $('tr-ap-total').textContent = fmt(result.totals.ap);
   $('tr-weeks-total').textContent = result.totals.weeks ? `${fmt(result.totals.weeks)} 週` : '已足夠';
   const slowest = result.categories.filter(category => result.totals.slowest.includes(category.id)).map(category => `<span class="tr-${esc(category.id)} tr-caption-category">${esc(category.name)}</span>`);
-  $('tr-weeks-caption').innerHTML = slowest.length ? `三種璞黎各自計算，以所需週數最多者為準：${slowest.join('、')}` : '目前持有點數已足夠';
+  $('tr-weeks-caption').innerHTML = slowest.length ? `三類璞黎分別計算，以所需週數最多者為準：${slowest.join('、')}` : '目前持有點數已足夠';
   try { localStorage.setItem(STORAGE, JSON.stringify(plan)); } catch { /* Storage is optional. */ }
 }
 
 function showHeldError() {
   const invalid = [...$('tr-category-rows').querySelectorAll('[data-held][aria-invalid="true"]')];
   $('tr-error').hidden = invalid.length === 0;
-  $('tr-error').textContent = invalid.length ? `目前持有請填 0 至 ${fmt(HOLD_CAP)} 的整數；${invalid.map(input => CATEGORIES.find(c => c.id === input.dataset.held).name).join('、')}仍按上次有效點數計算。` : '';
+  $('tr-error').textContent = invalid.length ? `目前持有點數須為 0 至 ${fmt(HOLD_CAP)} 之整數；${invalid.map(input => CATEGORIES.find(c => c.id === input.dataset.held).name).join('、')}仍依前次有效點數計算。` : '';
 }
 
 $('tr-trait-table').addEventListener('change', event => {

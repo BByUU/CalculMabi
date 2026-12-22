@@ -26,20 +26,20 @@ export function maxStardustPlan(plan) {
   return {...plan,bonuses,targetRank:15,effects:plan.effects.map(effect=>({...effect,target:10}))};
 }
 export function toggleStardustBonus(bonuses,key,enabled) {
-  if (!BONUS_KEYS.includes(key)) throw new Error('未知的加倍項目');
+  if (!BONUS_KEYS.includes(key)) throw new Error('加倍項目無效');
   const result={...bonuses,[key]:Boolean(enabled)};
   if (enabled && (key==='totem' || key==='crystal')) result.potion=false;
   if (enabled && key==='potion') { result.totem=false; result.crystal=false; }
   return result;
 }
 export function stardustMultiplier(bonuses={}) {
-  if (bonuses.totem && bonuses.potion) throw new Error('圖騰與藥水不能同時使用');
-  if (bonuses.crystal && bonuses.potion) throw new Error('皇家學院水晶與藥水不能同時使用');
+  if (bonuses.totem && bonuses.potion) throw new Error('圖騰與藥水不得同時使用');
+  if (bonuses.crystal && bonuses.potion) throw new Error('皇家學院水晶與藥水不得同時使用');
   return BONUS_KEYS.reduce((value,key)=>value*(bonuses[key]?2:1),1);
 }
 function integer(value,min,max,name) {
   if (value==='' || value==null || !Number.isSafeInteger(Number(value)) || value<min || value>max)
-    throw new Error(`${name}須為 ${min}–${max} 的整數`);
+    throw new Error(`${name}須為 ${min}–${max} 之整數`);
   return Number(value);
 }
 const gcd=(a,b)=>b?gcd(b,a%b):a;
@@ -69,7 +69,7 @@ export function calculateStardust(plan) {
     throw new Error('目標累積成功率須為 0.1%–99.9%');
   const currentRank=integer(plan.currentRank,1,15,'目前 Rank');
   const targetRank=integer(plan.targetRank,1,15,'目標 Rank');
-  if(targetRank<currentRank) throw new Error('目標 Rank 不能低於目前 Rank');
+  if(targetRank<currentRank) throw new Error('目標 Rank 不得低於目前 Rank');
   const multiplier=stardustMultiplier(plan.bonuses);
   const reward=BASE_REWARD*multiplier;
   const main=Array(5).fill(0), support=Array(5).fill(0);
@@ -86,7 +86,7 @@ export function calculateStardust(plan) {
     if(!choice.enabled || effect.unlock>targetRank) continue;
     const start=integer(choice.current,1,10,`${effect.name}目前等級`);
     const end=integer(choice.target,1,10,`${effect.name}目標等級`);
-    if(end<start) throw new Error(`${effect.name}的目標等級不能低於目前等級`);
+    if(end<start) throw new Error(`${effect.name}之目標等級不得低於目前等級`);
     if(end>start) activeEffects++;
     for(const step of SUPPORT_STEPS.filter(s=>s.from>=start && s.to<=end)) {
       const quotient=step.probability===1?1:Math.log1p(-confidence)/Math.log1p(-step.probability);

@@ -14,7 +14,7 @@ export function priceToGold(value) {
   if (value === '') return '';
   const gold = number(value, '單價');
   if (!Number.isSafeInteger(gold) || gold < 0 || gold > 1000000000000) {
-    throw new Error('單價須為 0 至 1,000,000,000,000 的整數金幣。');
+    throw new Error('單價須為 0 至 1,000,000,000,000 金幣之整數。');
   }
   return gold;
 }
@@ -35,7 +35,7 @@ export function formatGold(amount) {
 
 export function conversionMaterials(startTier, endTier, enabled = false) {
   const from = TIERS.indexOf(startTier), to = TIERS.indexOf(endTier);
-  if (from < 0 || to < from) throw new Error('請選擇有效的轉換級別。');
+  if (from < 0 || to < from) throw new Error('請選擇有效之轉換級別。');
   if (!enabled) return [];
   return TIERS.slice(from, to).map((tier, i) => ({
     name: `升階催化劑${tier}`, quantity: 1, aliases: [],
@@ -53,7 +53,7 @@ export function materialCosts(materials, prices = {}) {
     }
     const price = number(raw, `${material.name}單價`);
     if (!Number.isSafeInteger(price) || price < 0 || price > 1000000000000) {
-      throw new Error('單價請填 0 至 1,000,000,000,000 的整數金幣；留空表示尚未計價。');
+      throw new Error('單價須為 0 至 1,000,000,000,000 金幣之整數；未填寫者視為尚未計價。');
     }
     if (!Number.isSafeInteger(material.quantity) || material.quantity < 0) throw new Error('材料數量無效。');
     const cost = BigInt(price) * BigInt(material.quantity);
@@ -65,7 +65,7 @@ export function materialCosts(materials, prices = {}) {
 
 function number(value, label) {
   if (value === '' || value === null || typeof value === 'boolean' || !Number.isFinite(Number(value))) {
-    throw new Error(`${label}請填入有效數字。`);
+    throw new Error(`${label}須為有效數值。`);
   }
   return Number(value);
 }
@@ -82,7 +82,7 @@ export function attemptsForProbability(p, boosted = false, plus = 0, confidence 
   const quotient = Math.log1p(-confidence) / Math.log1p(-effective);
   // Remove only floating-point noise at an exact integer boundary (90% => 2).
   const attempts = Math.ceil(quotient - 8 * Number.EPSILON * Math.max(1, quotient));
-  if (!Number.isSafeInteger(attempts)) throw new Error('所需次數超出可精確計算的範圍。');
+  if (!Number.isSafeInteger(attempts)) throw new Error('所需次數超出可精確計算之範圍。');
   return Math.max(1, attempts);
 }
 
@@ -92,7 +92,7 @@ export function selectStages(weapon, {startTier = 'A', startStage = 1, endTier =
   const from = TIERS.indexOf(startTier), to = TIERS.indexOf(endTier);
   if (from < 0 || to < from || ![startStage, endStage].every(n => Number.isInteger(n) && n >= 1 && n <= 9)
       || (from === to && endStage < startStage) || (from < to && endStage < 7)) {
-    throw new Error('請選擇有效區間；跨級別升級後，從階段 7 開始。');
+    throw new Error('請選擇有效區間；跨級別後自階段 7 起算。');
   }
   const stages = [];
   for (let tier = from; tier <= to; tier++) {
@@ -118,7 +118,7 @@ export function simulateErg(data, options = {}) {
     const quantile = attemptsForProbability(rule.probability, boosted, rule.boost, options.confidence ?? 0.99);
     const manual = Object.hasOwn(options.attempts ?? {}, stage.id);
     const attempts = manual ? number(options.attempts[stage.id], '嘗試次數') : quantile;
-    if (!Number.isSafeInteger(attempts) || attempts < 1 || attempts > 100000000) throw new Error('嘗試次數請填 1 至 100,000,000 的整數。');
+    if (!Number.isSafeInteger(attempts) || attempts < 1 || attempts > 100000000) throw new Error('嘗試次數須為 1 至 100,000,000 之整數。');
     return {...stage, ...rule, boosted, probability, attempts, manual,
       materials: stageMaterials(weapon.id, stage).map(m => ({...m, total: m.quantity * (m.consumption === 'attempt' ? attempts : 1)}))};
   });

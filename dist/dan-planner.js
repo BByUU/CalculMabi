@@ -18,7 +18,7 @@ export function calculateNpcShopping(catalog, skillId, selections) {
   const materials = new Map(), patterns = new Set();
   const unique = new Set(selections);
   for (const key of unique) {
-    if (!allowed.has(key)) throw new Error('無效的考場勾選項目');
+    if (!allowed.has(key)) throw new Error('考場勾選項目無效');
     const recipe = catalog.recipes[key.split(':')[1]];
     for (const m of recipe.materials) materials.set(m.name, (materials.get(m.name) || 0) + m.quantity);
     patterns.add(recipe.pattern);

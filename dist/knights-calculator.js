@@ -34,7 +34,7 @@ export const MAIN_SKILLS = [
       ['對生命值 30% 以下的自身或目標使用技能', 0.1],
     ]},
     {id:'increase-magic-defense', name:'魔法反制', timer:'shield-of-trust',
-      estimate:() => ({next:'很快', toMax:'約 30 分鐘內', note:'Lv.1 練到滿約 30 分鐘'}), levels:[
+      estimate:() => ({next:'時間極短', toMax:'約 30 分鐘內', note:'自 Lv.1 升至上限約 30 分鐘'}), levels:[
       ['技能發動期間受到敵人攻擊', 20],
       ['技能發動期間受到敵人攻擊', 12.5],
       ['技能發動期間受到敵人攻擊', 10],
@@ -180,8 +180,8 @@ export const TIMERS = MAIN_SKILLS.flatMap(main => main.timers);
 // Editable 聖光顯靈 farming pace: summoned kills per minute, farming minutes per run, minutes to gather and cast.
 export const FARM_FIELDS = [
   {id:'perMinute', label:'每分鐘召喚', unit:'隻', value:23.2, min:0.1, max:1000},
-  {id:'runMinutes', label:'每趟刷怪', unit:'分', value:50, min:1, max:1440},
-  {id:'gatherMinutes', label:'收怪施放', unit:'分', value:3, min:0, max:1440},
+  {id:'runMinutes', label:'每趟狩獵', unit:'分', value:50, min:1, max:1440},
+  {id:'gatherMinutes', label:'集中與施放', unit:'分', value:3, min:0, max:1440},
 ];
 
 // Kills for a level's successes; each run farms at most runMinutes, then spends gatherMinutes before the kills count.
@@ -202,7 +202,7 @@ export function defaultKnightsPlan() {
 
 export function calculateKnights(plan) {
   const threePeople = plan?.shieldThreePeople ?? false;
-  if (typeof threePeople !== 'boolean') throw new Error('一次三人設定須為布林值。');
+  if (typeof threePeople !== 'boolean') throw new Error('「同時修練三人」設定須為布林值。');
   const farm = Object.fromEntries(FARM_FIELDS.map(field => [field.id, number(plan?.petFarm?.[field.id], field.min, field.max, `聖光顯靈${field.label}（${field.unit}）`)]));
   const mains = MAIN_SKILLS.map(main => {
     const intervals = Object.fromEntries(main.timers.map(timer => [timer.id, number(plan?.intervals?.[timer.id], 0.1, 86400, `${main.name}${timer.label}間隔（秒）`)]));

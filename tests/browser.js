@@ -178,7 +178,7 @@ document.getElementById('run').addEventListener('click',async()=>{
     const kn=await open('knights.html',d=>d.querySelectorAll('[data-sub]').length===SUB_SKILLS.length);
     let knightPlan=defaultKnightsPlan();
     knightPlan.intervals['shield-of-trust']=25;knightPlan.subSkills['pet-auto-revive']={level:3,progress:0};
-    const knightStep=(step,total=false)=>step.estimate?`${step.estimate}預估${total?`，${step.note}`:''}`:step.kills?`${formatDuration(step.seconds)}${formatNumber(step.kills)} 隻・${formatNumber(step.runs)} 趟`:step.seconds===null?`${formatNumber(step.successes)} 次只計次數`:`${formatDuration(step.seconds)}${formatNumber(step.successes)} 次`;
+    const knightStep=(step,total=false)=>step.estimate?`${step.estimate}預估${total?`，${step.note}`:''}`:step.kills?`${formatDuration(step.seconds)}${formatNumber(step.kills)} 隻・${formatNumber(step.runs)} 趟`:step.seconds===null?`${formatNumber(step.successes)} 次僅計次數`:`${formatDuration(step.seconds)}${formatNumber(step.successes)} 次`;
     function verifyKnights() {
       for (const main of calculateKnights(knightPlan).mains) {
         for (const [id,seconds] of Object.entries(main.intervals)) same(kn.querySelector(`[data-interval="${id}"]`).value,String(seconds),`${id} 間隔`);
@@ -186,7 +186,7 @@ document.getElementById('run').addEventListener('click',async()=>{
           const node=kn.querySelector(`[data-sub="${row.id}"]`);
           same(node.querySelector('[data-level]').value,String(row.level),`${row.id} 等級`);
           same(node.querySelector('[data-cell="gain"]').textContent,row.maxed?'—':`${row.gain.toLocaleString('zh-TW',{maximumFractionDigits:4})}%`,`${row.id} 每次`);
-          same(node.querySelector('[data-cell="next"]').textContent,row.maxed?'已滿級':knightStep(row.next),`${row.id} 目前等級`);
+          same(node.querySelector('[data-cell="next"]').textContent,row.maxed?'已達上限':knightStep(row.next),`${row.id} 目前等級`);
           same(node.querySelector('[data-cell="max"]').textContent,row.maxed?'—':knightStep(row.toMax,true),`${row.id} 升滿`);
         }
       }
@@ -203,7 +203,7 @@ document.getElementById('run').addEventListener('click',async()=>{
     same(threePeople.checked,false,'重設取消三人設定');
     same(kn.querySelectorAll('[data-interval]').length,4,'聖盾兩個、聖靈同步兩個時間輸入框');same(kn.querySelector('[data-interval="boost-movement-speed"]').value,'30','庇佑步伐每 30 秒');
     same(kn.querySelector('[data-interval="pet-life-wound-recover"]').value,'60','舊版聖靈同步間隔不套用');
-    same(kn.querySelector('[data-sub="exp-bonus"] [data-cell="next"]').textContent,'10 次只計次數','啟迪之光只計次數');
+    same(kn.querySelector('[data-sub="exp-bonus"] [data-cell="next"]').textContent,'10 次僅計次數','啟迪之光只計次數');
     kn.getElementById('kn-reset').click();knightPlan=defaultKnightsPlan();verifyKnights();
     same(kn.querySelector('[data-sub="pet-life-wound-recover"] [data-cell="next"]').textContent,'5 分 0 秒5 次','復甦的靈魂每 60 秒');
     same(kn.querySelector('[data-sub="pet-auto-revive"] [data-cell="next"]').textContent,'50 秒5 次','復活的權杖每 10 秒');
@@ -221,7 +221,7 @@ document.getElementById('run').addEventListener('click',async()=>{
     change(magicLevel,'16','input');same(magicLevel.getAttribute('aria-invalid'),'true','副技能非法等級提示');
     change(magicLevel,'16');same(magicLevel.value,'11','副技能非法等級恢復');
     change(magicLevel,'10','input');knightPlan.subSkills['increase-magic-defense']={level:10,progress:0};verifyKnights();
-    same(kn.querySelector('[data-sub="increase-magic-defense"] [data-cell="max"]').textContent,'約 30 分鐘內預估，Lv.1 練到滿約 30 分鐘','魔法反制只列預估時間');
+    same(kn.querySelector('[data-sub="increase-magic-defense"] [data-cell="max"]').textContent,'約 30 分鐘內預估，自 Lv.1 升至上限約 30 分鐘','魔法反制只列預估時間');
     change(kn.querySelector('[data-level="pet-damage-bonus"]'),'12');knightPlan.subSkills['pet-damage-bonus']={level:12,progress:0};
     same(kn.querySelector('[data-sub="pet-damage-bonus"] [data-cell="next"]').textContent,'57 分 43 秒1,200 隻・2 趟','聖光顯靈 Lv.12 刷 1,200 隻分 2 趟');verifyKnights();
     const farmRate=kn.querySelector('[data-farm="perMinute"]');
@@ -271,6 +271,7 @@ document.getElementById('run').addEventListener('click',async()=>{
         same(node.dataset.verdict,row.verdict,`委託 ${row.id} 建議`);
         same(node.querySelector('[data-cell="cost"]').textContent,formatNumber(Math.round(row.cost)),`委託 ${row.id} 成本`);
         same(node.querySelector('[data-cell="daily"]').textContent,row.verdict==='deliver'?formatNumber(Math.round(row.daily)):'—',`委託 ${row.id} 每日期望`);
+      assert(node.querySelector('[data-cell="verdict"]').textContent.startsWith({deliver:'交貨',breakEven:'收支相等',skip:'不建議'}[row.verdict]),`委託 ${row.id} 建議`);
       }
     }
     verifyFarm();
@@ -288,7 +289,7 @@ document.getElementById('run').addEventListener('click',async()=>{
     change(pick,'23');change(reward,'70000','input');
     assert(fm.getElementById('fm-decide-result').textContent.startsWith('交貨'),'獎勵達成本顯示交貨');
     change(reward,'65000','input');
-    assert(fm.getElementById('fm-decide-result').textContent.startsWith('洗獎勵'),'獎勵低於成本顯示洗');
+    assert(fm.getElementById('fm-decide-result').textContent.startsWith('重抽獎勵'),'獎勵低於成本顯示重抽');
     report.textContent='星塵、特性、騎士團與農場測試通過。技能測試中…';
 
     const reading=await open('reading.html',d=>d.readyState==='complete'&&d.querySelectorAll('.reading-cell').length===91);

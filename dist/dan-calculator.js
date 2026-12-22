@@ -1,6 +1,6 @@
 function wholeNumber(value, min, label) {
   const n = Number(value);
-  if (value === '' || value == null || !Number.isSafeInteger(n) || n < min) throw new Error(`${label}請填入至少 ${min} 的整數。`);
+  if (value === '' || value == null || !Number.isSafeInteger(n) || n < min) throw new Error(`${label}須為不小於 ${min} 之整數。`);
   return n;
 }
 

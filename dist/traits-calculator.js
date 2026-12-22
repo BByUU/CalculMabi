@@ -5,9 +5,9 @@ export const WEEKLY_CAP = 1500;
 export const HOLD_CAP = 5000;
 
 export const CATEGORIES = [
-  {id:'training', name:'修行', basicCrystal:'修行的璞黎結晶', advancedCrystal:'高尚的修行的璞黎結晶', source:'角色等級每提升 1 級 +10'},
-  {id:'challenge', name:'挑戰', basicCrystal:'挑戰的璞黎結晶', advancedCrystal:'崇高的挑戰的璞黎結晶', source:'完成地下城、副本、影子任務或平原首領攻略任務，每次 +50'},
-  {id:'sympathy', name:'交感', basicCrystal:'交感的璞黎結晶', advancedCrystal:'憐憫的交感的璞黎結晶', source:'完成反覆欄每日任務或任務捲軸，每個 +50'},
+  {id:'training', name:'修行', basicCrystal:'修行的璞黎結晶', advancedCrystal:'高尚的修行的璞黎結晶', source:'角色等級每提升 1 級取得 10 點'},
+  {id:'challenge', name:'挑戰', basicCrystal:'挑戰的璞黎結晶', advancedCrystal:'崇高的挑戰的璞黎結晶', source:'完成地下城、副本、影子任務或平原首領攻略任務，每次取得 50 點'},
+  {id:'sympathy', name:'交感', basicCrystal:'交感的璞黎結晶', advancedCrystal:'憐憫的交感的璞黎結晶', source:'完成反覆欄每日任務或任務捲軸，每次取得 50 點'},
 ];
 
 // Cost of reaching each level from the level before it.
@@ -51,7 +51,7 @@ function integer(value, min, max, label) {
 export function upgradeCost(from, to) {
   from = integer(from, 1, MAX_LEVEL, '目前等級');
   to = integer(to, 1, MAX_LEVEL, '目標等級');
-  if (to < from) throw new Error('目標等級不可低於目前等級。');
+  if (to < from) throw new Error('目標等級不得低於目前等級。');
   const cost = {ap:0, points:0, basic:0, advanced:0};
   for (const step of LEVEL_COSTS) {
     if (step.level <= from || step.level > to) continue;
@@ -74,7 +74,7 @@ const sum = (items, key) => items.reduce((total, item) => total + item[key], 0);
 export function calculateTraits(plan) {
   const days = Object.fromEntries(CATEGORIES.map(category => [category.id, integer(plan?.conversionDays?.[category.id] ?? 0, 0, 7, `${category.name}每週轉換天數`)]));
   const totalDays = Object.values(days).reduce((a, b) => a + b, 0);
-  if (totalDays > 7) throw new Error('每週轉換天數合計不可超過 7 天。');
+  if (totalDays > 7) throw new Error('每週轉換天數合計不得超過 7 天。');
   const rows = TRAITS.map(trait => {
     const choice = plan?.levels?.[trait.id];
     if (!choice || typeof choice !== 'object') throw new Error(`缺少${trait.name}的等級設定。`);

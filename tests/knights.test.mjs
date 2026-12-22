@@ -142,7 +142,7 @@ test('魔法反制只列預估時間', () => {
   const plan = defaultKnightsPlan();
   plan.subSkills['increase-magic-defense'] = {level:6, progress:30};
   const magic = calculateKnights(plan).mains[0].rows.find(row => row.id === 'increase-magic-defense');
-  assert.deepEqual([magic.next.estimate, magic.toMax.estimate], ['很快', '約 30 分鐘內']);
+  assert.deepEqual([magic.next.estimate, magic.toMax.estimate], ['時間極短', '約 30 分鐘內']);
 });
 
 test('聖光顯靈 Lv.n 每殺 n 隻修練一次，每分鐘 23.2 隻、每趟刷 50 分鐘再花 3 分鐘收怪', () => {

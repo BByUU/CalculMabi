@@ -61,12 +61,12 @@ function update(force = false) {
     const rebuild = force || !previous || route !== renderedRoute;
     $('erg-error').hidden = true;
     const confidence = fmt(state.confidence * 100);
-    $('erg-confidence-description').textContent = `目標 ${confidence}%：每階準備足夠次數，讓至少成功一次的機率達到 ${confidence}%；次數向上取整。`;
+    $('erg-confidence-description').textContent = `目標 ${confidence}%：各階段依至少成功一次之機率達 ${confidence}% 計算所需次數，結果無條件進位。`;
     $('erg-confidence-slider').setAttribute('aria-valuetext', `${confidence}% 累積成功率`);
-    $('erg-summary').innerHTML = `<article class="stat-card"><span>規劃開放階段</span><strong>${result.rows.length}<small>階</small></strong><p>${state.startTier}${state.startStage} → ${state.endTier}${state.endStage}</p></article><article class="stat-card"><span>預計嘗試次數合計</span><strong>${fmt(result.totalAttempts)}<small>次</small></strong><p>目標 ${confidence}%${result.rows.some(r => r.manual) ? ' · 含自訂次數' : ''}</p></article><article class="stat-card accent"><span>開放輔助藥水</span><strong>${fmt(result.potionCount)}<small>瓶</small></strong><p>按勾選階段的嘗試次數</p></article>`;
+    $('erg-summary').innerHTML = `<article class="stat-card"><span>規劃開放階段</span><strong>${result.rows.length}<small>階</small></strong><p>${state.startTier}${state.startStage} → ${state.endTier}${state.endStage}</p></article><article class="stat-card"><span>預計嘗試次數合計</span><strong>${fmt(result.totalAttempts)}<small>次</small></strong><p>目標 ${confidence}%${result.rows.some(r => r.manual) ? ' · 含自訂次數' : ''}</p></article><article class="stat-card accent"><span>開放輔助藥水</span><strong>${fmt(result.potionCount)}<small>瓶</small></strong><p>依已勾選階段之嘗試次數計算</p></article>`;
     if (rebuild) {
       const materialLines = materials => `<div class="erg-material-group">${materials.map(m => `<div class="erg-priced-material"><button type="button" class="erg-material-cell" ${copyAttributes(m.name)}><span class="erg-material-slot" aria-label="第 ${m.slot} 格">${m.slot}</span><span class="erg-material-name">${esc(m.name)}<small>${m.consumption === 'attempt' ? `每次 ${fmt(m.quantity)}` : '成功時'}</small></span><strong>${fmt(m.total)}</strong></button><label class="erg-inline-price"><span>單價</span>${priceInput(m.name, '開放材料')}<small>金額 ${costCell({name:m.name, quantity:m.total})}</small></label></div>`).join('')}</div>`;
-      $('erg-stages').innerHTML = result.rows.map(row => `<tr data-stage="${row.id}"><th scope="row">${row.tier} 級 · 階段 ${row.stage}<small>Lv.${row.stage*5} 開放</small></th><td class="erg-number">${fmt(data.probabilities[row.tier][row.stage-1].probability*100)}%</td><td><label class="erg-potion-check"><input type="checkbox" data-potion="${row.id}" aria-label="${row.tier} 級階段 ${row.stage} 使用藥水" ${row.boosted ? 'checked' : ''}>使用<small>+${fmt(row.boost*100)}%</small></label></td><td class="erg-number">${fmt(row.probability*100)}%</td><td><input class="erg-attempts-input" type="number" min="1" max="100000000" step="1" data-attempts="${row.id}" value="${row.attempts}" aria-label="${row.tier} 級階段 ${row.stage} 嘗試次數"><small>${row.manual ? '自訂次數' : '目標成功率估算'}</small><small>次內成功 ${successWithin(row)}</small></td><td>${materialLines(row.materials.filter(m => m.consumption === 'attempt'))}</td><td>${materialLines(row.materials.filter(m => m.consumption !== 'attempt'))}</td></tr>`).join('');
+      $('erg-stages').innerHTML = result.rows.map(row => `<tr data-stage="${row.id}"><th scope="row">${row.tier} 級 · 階段 ${row.stage}<small>Lv.${row.stage*5} 開放</small></th><td class="erg-number">${fmt(data.probabilities[row.tier][row.stage-1].probability*100)}%</td><td><label class="erg-potion-check"><input type="checkbox" data-potion="${row.id}" aria-label="${row.tier} 級階段 ${row.stage} 使用藥水" ${row.boosted ? 'checked' : ''}>使用<small>+${fmt(row.boost*100)}%</small></label></td><td class="erg-number">${fmt(row.probability*100)}%</td><td><input class="erg-attempts-input" type="number" min="1" max="100000000" step="1" data-attempts="${row.id}" value="${row.attempts}" aria-label="${row.tier} 級階段 ${row.stage} 嘗試次數"><small>${row.manual ? '自訂次數' : '目標成功率估算'}</small><small>次內累積成功率 ${successWithin(row)}</small></td><td>${materialLines(row.materials.filter(m => m.consumption === 'attempt'))}</td><td>${materialLines(row.materials.filter(m => m.consumption !== 'attempt'))}</td></tr>`).join('');
       stageNodes = new Map([...$('erg-stages').querySelectorAll('[data-stage]')].map(node => [node.dataset.stage, node]));
     } else {
       for (let i = 0; i < result.rows.length; i++) {
@@ -101,7 +101,7 @@ function update(force = false) {
     stageNodes.clear(); totalNodes.clear(); costNodes.clear(); priceNodes.clear();
     $('erg-error').textContent = error.message;
     $('erg-error').hidden = false;
-    $('erg-summary').innerHTML = '<p class="field-help">請修正區間後重新計算。</p>';
+    $('erg-summary').innerHTML = '<p class="field-help">請修正區間設定後重新計算。</p>';
     for (const id of ['erg-stages','erg-totals','erg-extra-totals','feed-reference','erg-conversions','stage-cost','total-cost']) $(id).replaceChildren();
     $('conversion-section').hidden = true;
     $('erg-extra-section').hidden = true;
@@ -135,7 +135,7 @@ function patchStage(row) {
   if (input.value !== String(row.attempts)) input.value = row.attempts;
   const notes = input.parentElement.querySelectorAll('small');
   notes[0].textContent = row.manual ? '自訂次數' : '目標成功率估算';
-  notes[1].textContent = `次內成功 ${successWithin(row)}`;
+  notes[1].textContent = `次內累積成功率 ${successWithin(row)}`;
   const materials = [...row.materials.filter(m => m.consumption === 'attempt'), ...row.materials.filter(m => m.consumption !== 'attempt')];
   node.querySelectorAll('.erg-priced-material').forEach((item, i) => {
     const m = materials[i];
@@ -174,7 +174,7 @@ function stackLabel(material) {
 
 function stackCell(material) {
   const stack = materialStacks(material, stackCatalog);
-  return `<strong>${stackLabel(material)}</strong><small>${stack.stackSize === null ? '尚無堆疊資料' : `${fmt(stack.stackSize)} 個／組`}</small>`;
+  return `<strong>${stackLabel(material)}</strong><small>${stack.stackSize === null ? '堆疊資料未收錄' : `${fmt(stack.stackSize)} 個／組`}</small>`;
 }
 
 function renderTotals() {
@@ -216,7 +216,7 @@ function renderCosts(names) {
       input.setAttribute('aria-invalid', String(price !== undefined && price !== '' && !validPrice(price)));
     }
   }
-  const summary = budget => `<strong>${money(budget.total)} ${moneyUnit()}</strong><small>${budget.missing ? `已填單價合計；尚有 ${budget.missing} 種材料未計價` : '所有材料均已計價'}</small>`;
+  const summary = budget => `<strong>${money(budget.total)} ${moneyUnit()}</strong><small>${budget.missing ? `僅合計已填單價之材料；尚有 ${budget.missing} 種材料未計價` : '所有材料均已計價'}</small>`;
   try {
     const budget = materialCosts(shoppingList(), state.prices);
     $('total-cost').innerHTML = summary(budget);
@@ -245,8 +245,8 @@ function showView(view) {
 function renderLookup() {
   const found = searchMaterials(data, $('lookup-search').value, $('lookup-weapon').value, $('lookup-tier').value);
   const shown = found.slice(0, lookupLimit);
-  $('lookup-count').textContent = `${fmt(found.length)} 筆配方用料${found.length > lookupLimit ? `，目前顯示 ${lookupLimit} 筆` : ''}。數量為單次配方，可按「帶入」試算該階。`;
-  $('lookup-rows').innerHTML = shown.length ? shown.map(m => `<tr><td><button type="button" class="erg-copy-name" ${copyAttributes(m.name)}>${esc(m.name)}</button></td><td>${esc(m.weaponName)}</td><td>${m.tier} 級 · 階段 ${m.stage}<small>Lv.${m.stage*5} 開放</small></td><td>${fmt(m.quantity)}</td><td>${m.consumption === 'attempt' ? '每次' : '成功時'}</td><td><button type="button" class="erg-button" data-jump-weapon="${m.weaponId}" data-jump-stage="${m.stageId}" aria-label="試算${esc(m.weaponName)} ${m.tier} 級階段 ${m.stage}">帶入</button></td></tr>`).join('') : '<tr><td colspan="6">找不到符合的材料，請調整名稱或篩選條件。</td></tr>';
+  $('lookup-count').textContent = `${fmt(found.length)} 筆配方用料${found.length > lookupLimit ? `，目前顯示 ${lookupLimit} 筆` : ''}。數量為單次配方用量，選取「帶入」可試算該階段。`;
+  $('lookup-rows').innerHTML = shown.length ? shown.map(m => `<tr><td><button type="button" class="erg-copy-name" ${copyAttributes(m.name)}>${esc(m.name)}</button></td><td>${esc(m.weaponName)}</td><td>${m.tier} 級 · 階段 ${m.stage}<small>Lv.${m.stage*5} 開放</small></td><td>${fmt(m.quantity)}</td><td>${m.consumption === 'attempt' ? '每次' : '成功時'}</td><td><button type="button" class="erg-button" data-jump-weapon="${m.weaponId}" data-jump-stage="${m.stageId}" aria-label="試算${esc(m.weaponName)} ${m.tier} 級階段 ${m.stage}">帶入</button></td></tr>`).join('') : '<tr><td colspan="6">查無符合條件之材料，請調整名稱或篩選條件。</td></tr>';
   $('lookup-more').hidden = shown.length >= found.length;
 }
 
@@ -281,7 +281,7 @@ function bind() {
       $('item-copy-status').textContent = `已複製：${name}`;
       itemCopyTimer = setTimeout(() => { $('item-copy-status').textContent = ''; }, 3000);
     } catch {
-      $('item-copy-status').textContent = '無法自動複製，請複製下方已選取的道具名稱。';
+      $('item-copy-status').textContent = '無法自動複製，請手動複製下方已選取之道具名稱。';
       const input = $('item-copy-fallback');
       input.hidden = false; input.value = name; input.focus(); input.select();
     }
@@ -315,7 +315,7 @@ function bind() {
   for (const id of ['erg-confidence-slider', 'erg-confidence-number']) $(id).addEventListener('input', event => {
     const input = event.target;
     if (input.value === '' || !input.checkValidity()) {
-      $('erg-error').textContent = '累積成功率請填 0.1 至 99.9%，最多一位小數；目前材料仍按上次有效設定計算。';
+      $('erg-error').textContent = '累積成功率須為 0.1% 至 99.9%，至多一位小數；目前材料仍依前次有效設定計算。';
       $('erg-error').hidden = false;
       return;
     }
@@ -347,7 +347,7 @@ function bind() {
     if (count) {
       if (!count.checkValidity() || count.value === '') {
         count.reportValidity();
-        $('erg-error').textContent = '嘗試次數請填 1 至 100,000,000 的整數；目前材料仍按上次有效次數計算。';
+        $('erg-error').textContent = '嘗試次數須為 1 至 100,000,000 之整數；目前材料仍依前次有效次數計算。';
         $('erg-error').hidden = false;
         return;
       }
@@ -398,13 +398,13 @@ function bind() {
     if (!result) return;
     let budget;
     try { budget = materialCosts(shoppingList(), state.prices); }
-    catch { $('copy-status').textContent = '請先修正單價再複製清單。'; return; }
+    catch { $('copy-status').textContent = '請先修正單價，再複製清單。'; return; }
     const text = `${result.weapon.name} ${state.startTier}${state.startStage} → ${state.endTier}${state.endStage}\n目標累積成功率 ${fmt(state.confidence * 100)}%${result.rows.some(r => r.manual) ? '（含自訂次數）' : ''}；${result.conversions.length ? '含轉換材料' : '未含轉換材料'}；未含飼料與成品原料\n材料\t用量\t組數\t單價（${moneyUnit()}）\t金額（${moneyUnit()}）\n` + budget.rows.map(m => `${m.name}\t${m.quantity}\t${stackLabel(m)}\t${validPrice(state.prices[m.name]) ? money(state.prices[m.name]) : '未填'}\t${m.cost === null ? '未計價' : money(m.cost)}`).join('\n') + `\n總金額\t${money(budget.total)} ${moneyUnit()}${budget.missing ? `（尚有 ${budget.missing} 種材料未計價）` : ''}`;
     try { await navigator.clipboard.writeText(text); $('copy-status').textContent = '已複製完整清單。'; }
     catch {
       $('copy-fallback').value = text; $('copy-fallback').hidden = false;
       $('copy-fallback').focus(); $('copy-fallback').select();
-      $('copy-status').textContent = '請從下方選取的文字手動複製。';
+      $('copy-status').textContent = '無法自動複製，請手動複製下方已選取之文字。';
     }
   });
 }
@@ -412,7 +412,7 @@ function bind() {
 async function init() {
   try {
     const responses = await Promise.all([fetch('./data/erg.json'), fetch('./data/erg-stacks.json')]);
-    if (responses.some(response => !response.ok)) throw new Error('聚能資料載入失敗，請重新整理。');
+    if (responses.some(response => !response.ok)) throw new Error('聚能資料載入失敗，請重新整理頁面。');
     [data, stackCatalog] = await Promise.all(responses.map(response => response.json()));
     state = defaults();
     try {

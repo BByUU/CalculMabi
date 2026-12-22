@@ -9,7 +9,7 @@ export function recipeOptions(task) {
 const EPS = 1e-9;
 export function numberInRange(value, min, max, label) {
   const n = Number(value);
-  if (value === '' || value == null || !Number.isFinite(n) || n < min || n > max) throw new Error(`${label}請填入 ${min} 至 ${max} 的數值。`);
+  if (value === '' || value == null || !Number.isFinite(n) || n < min || n > max) throw new Error(`${label}須為 ${min} 至 ${max} 之數值。`);
   return n;
 }
 export function calculateMultipliers({countFactors=[],countEvent=1,reforge=1,homestead=1,valuePet=false,valueEvent=1}) {
@@ -31,7 +31,7 @@ export function taskPlan(task, remainingPoints, countMultiplier, valueMultiplier
 export function simulateSkill(skill,config) {
   const startIndex=RANKS.indexOf(config.startRank),targetIndex=RANKS.indexOf(config.targetRank);
   if(startIndex<0||targetIndex<0||startIndex>targetIndex) throw new Error('目標 Rank 必須高於或等於目前 Rank。');
-  if(config.route!=null&&!['economy','original'].includes(config.route))throw new Error('請選擇有效的修練路線。');
+  if(config.route!=null&&!['economy','original'].includes(config.route))throw new Error('請選擇有效之修練路線。');
   const economy=config.route==='economy';
   const recommended=t=>economy?(t.economyRecommended??t.recommended):t.recommended;
   const progress=numberInRange(config.progress??0,0,100,'目前修練值');

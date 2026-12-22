@@ -53,7 +53,7 @@ export function renderSkillNavigation(skillId, mode) {
   } else {
     danLink.removeAttribute('href');
     danLink.setAttribute('aria-disabled', 'true');
-    danLink.title = '尚未收錄此技能的升段資料';
+    danLink.title = '此技能之升段資料尚未收錄';
   }
   document.querySelector('.category-nav a').href = skillHref(skillId, mode);
   const url = new URL(location.href);

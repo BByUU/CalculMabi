@@ -59,7 +59,7 @@ export const ROUND_EXAMS = {
 };
 function targetFor(skillId, stage, id) {
   const target = ROUND_EXAMS[skillId]?.find(g => g.stage === stage)?.targets.find(t => t.id === id);
-  if (!target) throw new Error('無效的考試目標。');
+  if (!target) throw new Error('考試目標無效。');
   return target;
 }
 export function selectRoundTarget(skillId, selections, stage, id) {
@@ -89,7 +89,7 @@ export function calculateRoundPlan(skillId, stage, id) {
   craft(target.name, target.quantity);
   const shopping = [...materials.values()].map(material => {
     const bundleSize = shopBundles[skillId][material.name];
-    if (!Number.isSafeInteger(bundleSize) || bundleSize < 1) throw new Error(`缺少考場販售組數：${material.name}`);
+    if (!Number.isSafeInteger(bundleSize) || bundleSize < 1) throw new Error(`考場販售組數資料缺漏：${material.name}`);
     return {...material, bundleSize, bundles:Math.ceil(material.quantity / bundleSize)};
   });
   return {target, materials:shopping, steps};

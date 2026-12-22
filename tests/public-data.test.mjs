@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 
 const read = name => JSON.parse(readFileSync(new URL(`../dist/data/${name}.json`, import.meta.url)));
 function only(object, allowed) {
@@ -73,5 +73,13 @@ test('公開農場資料只包含作物價值、模型摘要與委託獎勵分�
   for (const commission of data.commissions) {
     only(commission, ['id', 'name', 'uses', 'req', 'rewards']);
     for (const pair of commission.rewards) assert.ok(pair.length === 2 && pair.every(Number.isFinite));
+  }
+});
+
+test('網站檔案不提及遊戲檔案名稱或資料擷取方式', () => {
+  const root = new URL('../dist/', import.meta.url);
+  const forbidden = /拆包|解包|拆檔|解檔|封包|客戶端|遊戲資料核對|game-data|data-?min|unpack|\.xml\b|\.pack\b|MabiWork|\blp7\b/i;
+  for (const file of readdirSync(root, {recursive:true})) {
+    if (/\.(?:html|js|css|json)$/.test(file)) assert.doesNotMatch(readFileSync(new URL(file.replaceAll('\\', '/'), root), 'utf8'), forbidden, file);
   }
 });

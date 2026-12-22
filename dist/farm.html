@@ -3,44 +3,44 @@
 <link rel="preload" href="./assets/fonts/noto-sans-tc.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/png" sizes="400x400" href="./assets/calculmabi-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="./assets/calculmabi-icon-64.png">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16333e">
-<meta name="description" content="瑪奇小算盤 CalculMabi：塔爾汀農場協會委託評估，依作物價值算出 30 張委託的交貨門檻、命中率與每日期望淨利，並判斷目前獎勵要交還是洗。">
+<meta name="description" content="瑪奇小算盤 CalculMabi：塔爾汀農場協會委託評估，依作物價值計算 30 項委託之交貨門檻、達標機率與每日期望淨利，並判定目前獎勵適合交貨或重抽。">
 <meta name="application-name" content="瑪奇小算盤 CalculMabi">
 <meta property="og:site_name" content="瑪奇小算盤 CalculMabi">
 <meta property="og:title" content="農場委託｜瑪奇小算盤 CalculMabi">
-<meta property="og:description" content="瑪奇小算盤 CalculMabi：塔爾汀農場協會委託評估，依作物價值算出 30 張委託的交貨門檻、命中率與每日期望淨利，並判斷目前獎勵要交還是洗。">
+<meta property="og:description" content="瑪奇小算盤 CalculMabi：塔爾汀農場協會委託評估，依作物價值計算 30 項委託之交貨門檻、達標機率與每日期望淨利，並判定目前獎勵適合交貨或重抽。">
 <title>農場委託｜瑪奇小算盤 CalculMabi</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./category-nav.css"><link rel="stylesheet" href="./theme.css"><link rel="stylesheet" href="./density.css"><link rel="stylesheet" href="./farm.css">
 <script src="./theme.js"></script><script src="./navigation.js" defer></script><script type="module" src="./farm-app.js"></script>
 </head><body>
-<a class="skip-link" href="#main">跳到農場委託評估</a>
+<a class="skip-link" href="#main">跳至農場委託評估</a>
 <nav class="category-nav" aria-label="大分類"><a href="./">技能 <small>SKILLS</small></a><a href="./erg.html">聚能 <small>ERG</small></a><a href="./stardust.html">星塵 <small>STARDUST</small></a><a href="./traits.html">特性 <small>TRAITS</small></a><a href="./knights.html">騎士團 <small>KNIGHTS</small></a><a href="./farm.html" aria-current="page">農場 <small>FARM</small></a><a href="./reading.html">讀書型技能 <small>READING</small></a><button id="theme-toggle" class="theme-toggle" type="button" aria-label="黑暗模式" aria-pressed="false" title="切換為黑暗模式"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>黑暗模式</span></button></nav>
 <div class="workspace farm-workspace">
 <main id="main" tabindex="-1">
   <div class="fm-heading"><h1>農場委託</h1><button id="fm-reset" class="text-button" type="button">重設作物價值</button></div>
   <section class="fm-panel" aria-labelledby="fm-crops-heading">
-    <div class="fm-section-heading"><h2 id="fm-crops-heading">作物價值</h2><span>每株作物換算的金幣，預設為每日實際流程模型的結果</span></div>
+    <div class="fm-section-heading"><h2 id="fm-crops-heading">作物價值</h2><span>每株作物之金幣估值，預設值由每日種植流程模型計算</span></div>
     <div id="fm-crops" class="fm-crops"></div>
   </section>
   <section class="fm-panel" aria-labelledby="fm-decide-heading">
-    <div class="fm-section-heading"><h2 id="fm-decide-heading">交還是洗</h2></div>
+    <div class="fm-section-heading"><h2 id="fm-decide-heading">獎勵判定</h2></div>
     <div class="fm-decide">
       <label>委託<select id="fm-decide-commission"></select></label>
-      <label>目前獎勵<input id="fm-decide-reward" type="number" min="0" max="10000000" step="5000" inputmode="numeric" placeholder="例如 65000">金幣</label>
+      <label>目前獎勵<input id="fm-decide-reward" type="number" min="0" max="10000000" step="5000" inputmode="numeric" placeholder="例：65000">金幣</label>
       <output id="fm-decide-result" for="fm-decide-commission fm-decide-reward" aria-live="polite"></output>
     </div>
   </section>
   <section class="fm-panel" aria-labelledby="fm-list-heading">
     <div class="fm-section-heading"><h2 id="fm-list-heading">委託門檻</h2><span id="fm-summary"></span></div>
     <div class="table-scroll"><table class="fm-table">
-      <thead><tr><th scope="col">委託</th><th scope="col">次數</th><th scope="col">需求作物</th><th scope="col">作物成本</th><th scope="col">獎勵範圍</th><th scope="col">建議</th><th scope="col">每抽命中</th><th scope="col">每日交貨</th><th scope="col">每日期望</th></tr></thead>
+      <thead><tr><th scope="col">委託</th><th scope="col">次數</th><th scope="col">需求作物</th><th scope="col">作物成本</th><th scope="col">獎勵範圍</th><th scope="col">建議</th><th scope="col">達標機率</th><th scope="col">每日交貨次數</th><th scope="col">每日期望淨利</th></tr></thead>
       <tbody id="fm-rows"></tbody>
     </table></div>
   </section>
   <div id="fm-error" class="error-message" role="alert" hidden></div>
-  <footer class="data-footer"><p>獎勵 ≥ 作物成本就交，否則洗；每次交貨或洗之後獎勵都會重抽。</p><details><summary>計算說明</summary><div>
-    <p>作物成本 = Σ 需求株數 × 作物價值。門檻是獎勵分布中第一個不低於成本的金額；每抽命中 = 抽到門檻以上的機率；每日交貨 = 可供應次數 × 命中率；每日期望 = 可供應次數 × Σ 機率 × max(獎勵 − 成本, 0)。期望為 0 但能命中時標「打平」。</p>
-    <p>獎勵依 SeasonalFarming.xml 每張委託的全部獎勵條目計算，數量在最小～最大間視為均勻，鑰匙 2.5 萬、磚塊／鐵板／塗料／玻璃 1／2／3／4 萬（NPC 賣價）；協會硬幣不計價值。</p>
-    <p id="fm-plan-note">預設作物價值來自每日實際流程模型：12 塊地每輪全收＋施肥補種，肥沃度 150、能量 100；種子 1,200、樹營養劑 5,000 金幣。模型沒算收種、走路與加工的操作時間，改了作物價值只重算門檻，不會重新規劃種植流程。</p>
+  <footer class="data-footer"><p>獎勵不低於作物成本時建議交貨，低於作物成本時建議重抽；每次交貨或重抽後，獎勵均重新抽取。</p><details><summary>計算說明</summary><div>
+    <p>作物成本 = Σ 需求株數 × 作物價值。門檻為獎勵分布中不低於作物成本之最低金額；達標機率 = 單次抽取獎勵達門檻以上之機率；每日交貨次數 = 可供應次數 × 達標機率；每日期望淨利 = 可供應次數 × Σ 機率 × max(獎勵 − 成本, 0)。獎勵可達門檻但期望淨利為 0 者，標示為「收支相等」。</p>
+    <p>獎勵價值依各項委託之全部獎勵項目計算，並假設數量於最小值與最大值之間均勻分布。道具依 NPC 賣價計價：鑰匙 25,000 金幣，磚塊、鐵板、塗料、玻璃依序為 10,000、20,000、30,000、40,000 金幣；協會硬幣不計入價值。</p>
+    <p id="fm-plan-note">預設作物價值由每日種植流程模型計算。模型條件為 12 塊農地、每輪全數收成並施肥補種，肥沃度 150、能量 100；種子以 1,200 金幣、樹營養劑以 5,000 金幣計。模型未計入收成、種植、移動及加工所需時間；調整作物價值僅重新計算門檻，種植流程不隨之變更。</p>
   </div></details></footer>
 </main>
 </div>

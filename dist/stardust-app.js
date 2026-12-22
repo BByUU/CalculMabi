@@ -67,7 +67,7 @@ function update() {
     $('sd-task-rows').innerHTML=result.rows.map(row=>`<tr><th scope="row">${row.grade}</th><td>${row.tier}</td><td>${number(row.main)}</td><td>${number(row.support)}</td><td>${number(row.tasks)}</td><td>${number(row.tasks)}</td></tr>`).join('')+`<tr class="sd-extra"><th scope="row">E・補通用材料</th><td>通用</td><td colspan="2">${result.mode==='expectation'?'期望缺額':'缺額'}：各 ${number(result.commonDeficit)} 個</td><td>${number(result.extraTasks)}</td><td>${number(result.extraTasks)}</td></tr>`;
     $('sd-life-footer').textContent=`${number(result.lifeTasks)} 次`;
     $('sd-combat-footer').textContent=`${number(result.combatTasks)} 次`;
-    $('sd-common-caption').textContent=`框架連接器、成束因子${result.mode==='expectation'?'期望需求':'備量'}：各 ${number(result.commonTotal)} 個；各級任務${result.mode==='expectation'?'期望取得':'取得'}各 ${number(result.commonFromGradedTasks)} 個。補缺額的 E 級任務已計入總次數。`;
+    $('sd-common-caption').textContent=`框架連接器、成束因子${result.mode==='expectation'?'期望需求':'備量'}：各 ${number(result.commonTotal)} 個；各級任務${result.mode==='expectation'?'期望取得':'取得'}各 ${number(result.commonFromGradedTasks)} 個。用於補足缺額之 E 級任務已計入總次數。`;
     try {localStorage.setItem(STORAGE,JSON.stringify(plan));} catch { /* Optional storage. */ }
   } catch(error) {
     $('sd-error').hidden=false; $('sd-error').textContent=error.message;

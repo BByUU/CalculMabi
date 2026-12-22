@@ -3,17 +3,17 @@
 <link rel="preload" href="./assets/fonts/noto-sans-tc.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/png" sizes="400x400" href="./assets/calculmabi-icon.png"><link rel="icon" type="image/png" sizes="64x64" href="./assets/calculmabi-icon-64.png">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16333e">
-<meta name="description" content="瑪奇小算盤 CalculMabi：選擇特性目前等級，列出升到 Lv.10 缺少的修行、挑戰、交感璞黎點、AP 與璞黎結晶，並依每週 1,500 點上限估算週數。">
+<meta name="description" content="瑪奇小算盤 CalculMabi：依特性目前等級，列示升至 Lv.10 所需之修行、挑戰、交感璞黎點、AP 與璞黎結晶，並依每週 1,500 點上限估算所需週數。">
 <meta name="application-name" content="瑪奇小算盤 CalculMabi">
 <meta property="og:site_name" content="瑪奇小算盤 CalculMabi">
 <meta property="og:title" content="特性升級｜瑪奇小算盤 CalculMabi">
-<meta property="og:description" content="瑪奇小算盤 CalculMabi：選擇特性目前等級，列出升到 Lv.10 缺少的修行、挑戰、交感璞黎點、AP 與璞黎結晶，並依每週 1,500 點上限估算週數。">
+<meta property="og:description" content="瑪奇小算盤 CalculMabi：依特性目前等級，列示升至 Lv.10 所需之修行、挑戰、交感璞黎點、AP 與璞黎結晶，並依每週 1,500 點上限估算所需週數。">
 <title>特性升級｜瑪奇小算盤 CalculMabi</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./category-nav.css"><link rel="stylesheet" href="./theme.css"><link rel="stylesheet" href="./density.css"><link rel="stylesheet" href="./traits.css">
 <script src="./theme.js"></script><script src="./navigation.js" defer></script><script type="module" src="./traits-app.js"></script>
 <link rel="stylesheet" href="./level-stepper.css">
 </head><body>
-<a class="skip-link" href="#main">跳到特性試算</a>
+<a class="skip-link" href="#main">跳至特性試算</a>
 <nav class="category-nav" aria-label="大分類"><a href="./">技能 <small>SKILLS</small></a><a href="./erg.html">聚能 <small>ERG</small></a><a href="./stardust.html">星塵 <small>STARDUST</small></a><a href="./traits.html" aria-current="page">特性 <small>TRAITS</small></a><a href="./knights.html">騎士團 <small>KNIGHTS</small></a><a href="./farm.html">農場 <small>FARM</small></a><a href="./reading.html">讀書型技能 <small>READING</small></a><button id="theme-toggle" class="theme-toggle" type="button" aria-label="黑暗模式" aria-pressed="false" title="切換為黑暗模式"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>黑暗模式</span></button></nav>
 <div class="workspace traits-workspace">
 <main id="main" tabindex="-1">
@@ -24,28 +24,28 @@
   </div>
 
   <section class="tr-panel" aria-labelledby="tr-category-heading">
-    <div class="tr-section-heading"><h2 id="tr-category-heading">三種璞黎</h2><p>每種每週最多取得 1,500 點，星期六 07:00 重置；最多持有 5,000 點。</p></div>
+    <div class="tr-section-heading"><h2 id="tr-category-heading">三種璞黎</h2><p>各類璞黎點每週取得上限為 1,500 點，於星期六 07:00 重置；持有上限為 5,000 點。</p></div>
     <div class="table-scroll"><table class="tr-table tr-category-table">
       <thead><tr><th scope="col">分類</th><th scope="col">目前持有</th><th scope="col">需求璞黎點</th><th scope="col">缺少璞黎點</th><th scope="col">約需週數</th><th scope="col">一般結晶</th><th scope="col">高級結晶</th></tr></thead>
       <tbody id="tr-category-rows"></tbody>
     </table></div>
     <details id="tr-conversion" class="tr-conversion"><summary>AP 轉換：每週天數分配</summary>
-      <p>每天可花 10 AP，選一種璞黎取得 100 點。三類合計最多 7 天，預設不轉換。</p>
+      <p>每日可消耗 10 AP，選擇一類璞黎取得 100 點。三類天數合計上限為每週 7 天，預設為不轉換。</p>
       <div id="tr-conversion-inputs" class="tr-conversion-inputs"></div>
       <p id="tr-conversion-summary" aria-live="polite"></p>
-      <p>按每週固定分配估算，完成的分類不會自動改配其他類。轉換 AP 為每週預算，另計於升級 AP 之外。</p>
-      <div id="tr-conversion-error" class="error-message" role="alert" hidden>各類請填 0 至 7 的整數，合計不可超過 7 天；仍按上次有效分配計算。</div>
+      <p>本估算以每週固定分配為前提，已完成分類之天數不會自動改配至其他分類。轉換所需 AP 以每週用量列示，不計入升級 AP。</p>
+      <div id="tr-conversion-error" class="error-message" role="alert" hidden>各類天數須為 0 至 7 之整數，且合計不得超過 7 天；目前仍依前次有效分配計算。</div>
     </details>
     <div id="tr-error" class="error-message tr-error" role="alert" hidden></div>
   </section>
 
   <section class="tr-panel" aria-labelledby="tr-trait-heading">
-    <div class="tr-section-heading"><h2 id="tr-trait-heading">特性等級</h2><p>目標固定 Lv.10；各列週數含設定的 AP 轉換，未扣持有點數。</p><div class="tr-bulk"><div id="tr-order" class="tr-order" role="group" aria-label="特性排序"><button type="button" data-order="game" aria-pressed="true">遊戲排序</button><button type="button" data-order="color" aria-pressed="false">顏色排序</button></div><span>統一目前等級</span><input id="tr-bulk-level" inputmode="numeric" aria-label="全部特性目前等級" value="1"><button id="tr-bulk-apply" class="text-button" type="button">套用全部</button><button id="tr-reset" class="text-button" type="button">重設設定</button></div></div>
+    <div class="tr-section-heading"><h2 id="tr-trait-heading">特性等級</h2><p>目標等級固定為 Lv.10；各列週數已計入 AP 轉換設定，未扣除持有點數。</p><div class="tr-bulk"><div id="tr-order" class="tr-order" role="group" aria-label="特性排序"><button type="button" data-order="game" aria-pressed="true">遊戲排序</button><button type="button" data-order="color" aria-pressed="false">顏色排序</button></div><span>統一目前等級</span><input id="tr-bulk-level" inputmode="numeric" aria-label="全部特性目前等級" value="1"><button id="tr-bulk-apply" class="text-button" type="button">套用全部</button><button id="tr-reset" class="text-button" type="button">重設設定</button></div></div>
     <div class="table-scroll"><table id="tr-trait-table" class="tr-table tr-trait-table">
       <thead><tr><th scope="col">特性</th><th scope="col">目前等級</th><th scope="col">璞黎點</th><th scope="col">AP</th><th scope="col">一般結晶</th><th scope="col">高級結晶</th></tr></thead>
       <tbody id="tr-trait-rows"></tbody>
     </table></div>
-    <div id="tr-subtotals"><div class="tr-section-heading"><h3>分類小計</h3><p>週數按各類缺少點數估算，三類同時累積。</p></div><div class="table-scroll"><table class="tr-table"><thead><tr><th scope="col" colspan="2">分類</th><th scope="col">約需週數</th><th scope="col">升級 AP</th><th scope="col">一般結晶</th><th scope="col">高級結晶</th></tr></thead><tbody id="tr-subtotal-rows"></tbody></table></div></div>
+    <div id="tr-subtotals"><div class="tr-section-heading"><h3>分類小計</h3><p>週數依各類缺少點數估算，三類點數同步累積。</p></div><div class="table-scroll"><table class="tr-table"><thead><tr><th scope="col" colspan="2">分類</th><th scope="col">約需週數</th><th scope="col">升級 AP</th><th scope="col">一般結晶</th><th scope="col">高級結晶</th></tr></thead><tbody id="tr-subtotal-rows"></tbody></table></div></div>
   </section>
 
   <section class="tr-panel" aria-labelledby="tr-cost-heading">
@@ -57,11 +57,11 @@
     </table></div>
   </section>
 
-  <footer class="data-footer"><p>特性升級後無法降級。結晶使用與特性相同分類的璞黎結晶，僅泰赫圖殷副本出產；高級結晶出自非常困難難度。</p><details><summary>計算說明</summary><div>
-    <p>缺少璞黎點 = 各特性由目前等級升到 Lv.10 的璞黎點合計 − 該分類目前持有點數。三種璞黎各有每週 1,500 點取得上限，週數以缺少點數 ÷（1,500 ＋ 每週轉換天數 × 100）向上取整，三類同時累積，最慢的一類決定完成週數。</p>
-    <p>取得方式：修行為角色等級每提升 1 級 +10；挑戰為完成地下城、副本、影子任務或平原首領攻略任務每次 +50；交感為完成反覆欄每日任務或任務捲軸每個 +50。</p>
-    <p>每天可另外將 10 AP 轉換為 100 璞黎點，不受每週上限限制。可在三種璞黎下方分配每週轉換天數，週數假設每週一般取得皆達上限。目前等級計點條內已注入的璞黎點也未扣除。</p>
-    <p>資料依巴哈姆特新瑪奇哈啦板〈<a href="https://forum.gamer.com.tw/C.php?bsn=7422&amp;snA=239060" rel="noopener">特性技術系統整合導讀</a>〉整理，19 種特性分類含 4 樓補充的刻印：弗拉加拉赫（修行）。實際需求以遊戲內顯示為準。</p>
+  <footer class="data-footer"><p>特性升級後無法降級。升級須使用與特性相同分類之璞黎結晶，僅可於泰赫圖殷副本取得；高級結晶僅於非常困難難度取得。</p><details><summary>計算說明</summary><div>
+    <p>缺少璞黎點 = 各特性由目前等級升至 Lv.10 所需之璞黎點合計 − 該分類目前持有點數。三種璞黎各有每週 1,500 點取得上限，週數以缺少點數 ÷（1,500 ＋ 每週轉換天數 × 100）無條件進位；三類點數同步累積，完成週數以所需時間最長之分類為準。</p>
+    <p>取得方式：修行於角色等級每提升 1 級時取得 10 點；挑戰於每次完成地下城、副本、影子任務或平原首領攻略任務時取得 50 點；交感於每次完成反覆欄每日任務或任務捲軸時取得 50 點。</p>
+    <p>每日可另將 10 AP 轉換為 100 璞黎點，不受每週取得上限限制；每週轉換天數可於「三種璞黎」區塊下方設定。週數估算以每週一般取得量均達上限為前提，且未扣除目前等級已注入之璞黎點。</p>
+    <p>資料依巴哈姆特新瑪奇哈啦板〈<a href="https://forum.gamer.com.tw/C.php?bsn=7422&amp;snA=239060" rel="noopener">特性技術系統整合導讀</a>〉整理，19 種特性之分類包含該文章 4 樓補充之刻印：弗拉加拉赫（修行）。實際需求以遊戲內顯示為準。</p>
   </div></details></footer>
 </main>
 </div>

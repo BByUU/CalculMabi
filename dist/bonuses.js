@@ -37,9 +37,9 @@ export const SKILL_BONUS_PROFILES = {
 };
 
 export const COUNT_BONUSES = [
-  { id: 'talent', name: '目前為對應修練才能', multiplier: 2 },
-  { id: 'title', name: '適用此技能的 2 倍修練稱號', multiplier: 2 },
-  { id: 'astrology', name: '相符星座氣球／星座水', multiplier: 2 },
+  { id: 'talent', name: '目前才能與技能相符', multiplier: 2 },
+  { id: 'title', name: '適用於此技能之 2 倍修練稱號', multiplier: 2 },
+  { id: 'astrology', name: '對應星座氣球／星座水', multiplier: 2 },
   { id: 'blue-prism', name: '水藍光稜鏡 Blue Prism', multiplier: 2 }
 ];
 
@@ -67,7 +67,7 @@ export function bonusesAfterSkillChange(settings) {
 
 export function equipmentOptions(skillId) {
   const profile = SKILL_BONUS_PROFILES[skillId];
-  if (!profile) throw new Error('尚未收錄此技能的倍率規則。');
+  if (!profile) throw new Error('此技能之倍率規則尚未收錄。');
   const options = [{ id: 'none', name: '無裝備加成', multiplier: 1 }];
   for (let level = 1; level <= Math.max(profile.reforgeMax, profile.echoMax); level++) {
     const aliases = [];
@@ -82,18 +82,18 @@ export function equipmentOptions(skillId) {
 
 export function calculateSkillBonuses(skillId, settings) {
   const profile = SKILL_BONUS_PROFILES[skillId];
-  if (!profile) throw new Error('尚未收錄此技能的倍率規則。');
+  if (!profile) throw new Error('此技能之倍率規則尚未收錄。');
   const potion = POTIONS.find(p => p.id === settings.potion);
-  if (!potion) throw new Error('請選擇一種適用此技能的修練水。');
+  if (!potion) throw new Error('請選擇適用於此技能之修練水。');
   const equipment = equipmentOptions(skillId).find(e => e.id === settings.equipment || e.aliases?.includes(settings.equipment));
-  if (!equipment) throw new Error('此技能不適用所選的修練 EXP 裝備加成。');
+  if (!equipment) throw new Error('所選修練 EXP 裝備加成不適用於此技能。');
   const equipmentValue = equipment.id === 'custom' ? numberInRange(settings.equipmentCustom, 1, 10, '自訂裝備倍率') : equipment.multiplier;
   let locationValue = 1;
   if (settings.location === 'workshop-1' || settings.location === 'workshop-2') {
-    if (!profile.workshop) throw new Error('Wiki 未列出此技能適用的農場工房。');
+    if (!profile.workshop) throw new Error('此技能無適用之農場工房。');
     locationValue = settings.location === 'workshop-1' ? 1.2 : 1.5;
   } else if (settings.location === 'custom') locationValue = numberInRange(settings.locationCustom, 1, 10, '自訂場所倍率');
-  else if (settings.location !== 'none') throw new Error('請選擇有效的場所修練效果。');
+  else if (settings.location !== 'none') throw new Error('請選擇有效之場所修練效果。');
   const countFactors = [potion.multiplier, ...COUNT_BONUSES.filter(b => settings.checked?.[b.id]).map(b => b.multiplier)];
   return { ...calculateMultipliers({ countFactors, countEvent: settings.countEvent, reforge: equipmentValue, homestead: locationValue, valuePet: settings.valuePet, valueEvent: settings.valueEvent }), equipmentValue, locationValue };
 }

@@ -1,7 +1,6 @@
-// 塔爾汀農場協會委託：依作物價值決定每張委託「交貨或洗獎勵」的金幣門檻。
-// 資料由 MabiWork 農場分級腳本匯出（SeasonalFarming.xml 全部 <Reward>、lp7 每日實際流程模型）。
-// 每次交貨或洗之後獎勵都重抽，所以規則是「獎勵 ≥ 作物成本就交，否則洗」。
-// 作物價值預設為 lp7 的影子價格：多一株作物在最佳流程中能多賺的金幣，已含種子成本。
+// 塔爾汀農場協會委託：依作物價值計算各項委託之交貨門檻。
+// 每次交貨或重抽後獎勵均重新抽取；獎勵 ≥ 作物成本時交貨，否則重抽。
+// 作物價值預設為每日種植流程模型之邊際價值：每增加一株作物所增加的淨利，已含種子成本。
 
 export const MAX_CROP_VALUE = 1_000_000;
 
@@ -18,7 +17,7 @@ export function commissionCost(commission, values) {
   return cost;
 }
 
-// verdict: deliver（有正期望值）、breakEven（命中時剛好打平）、skip（獎勵永遠低於成本）。
+// verdict: deliver（有正期望值）、breakEven（達標時收支相等）、skip（獎勵均低於成本）。
 export function evaluateCommission(commission, values) {
   const cost = commissionCost(commission, values);
   const rewards = commission.rewards;
@@ -50,12 +49,12 @@ export function evaluateAll(data, values) {
   };
 }
 
-// 單次判斷：手上這張委託目前抽到的獎勵要交還是洗。
+// 單次判斷：依目前獎勵判定交貨或重抽。
 export function decide(commission, values, reward) {
   return reward >= commissionCost(commission, values) - EPSILON ? 'deliver' : 'reroll';
 }
 
-// 4.5 萬、10 萬：金幣門檻與補丁標題一致，用「萬」顯示。
+// 4.5 萬、10 萬：金幣門檻以「萬」為單位顯示。
 export function formatWan(gold) {
   return `${Number((gold / 10000).toFixed(2))}萬`;
 }
