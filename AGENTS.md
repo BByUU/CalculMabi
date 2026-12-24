@@ -20,7 +20,7 @@
 - `dist/data/`：網站必要數據；`dist/assets/`：網站圖像；`dist/assets/fonts/`：自架字型子集。
 - `dist/skill-navigation.js`、`navigation.js`、`theme.js`：導覽及共用互動。
 - `dist/format.js`：前端與建置共用的文字跳脫及數字格式。
-- `scripts/serve.mjs`：本機預覽；`scripts/build.mjs`：建置、預載及資源版本；`scripts/font.mjs`、`font-text.mjs`：依網站文字重建字型子集。
+- `scripts/serve.mjs`：本機預覽；`scripts/build.mjs`：建置、預載及資源版本；`scripts/check.mjs`：語法檢查；`scripts/font.mjs`、`font-text.mjs`：依網站文字重建字型子集。
 - `tests/`：Node.js 內建測試，涵蓋計算、資料與建置。
 - `.github/workflows/pages.yml`：main 推送後執行測試、建置及 GitHub Pages 部署。
 
@@ -32,7 +32,7 @@
 | 本機預覽 | `npm run dev`，網址 `http://127.0.0.1:4173/` |
 | 測試 | `npm test`；包含計算單元測試及檔案、建置整合檢查 |
 | 瀏覽器回歸 | 先 `npm run build`，再 `npm run test:browser`，開啟命令輸出的本機測試網址並按「執行測試」；不會自動啟動瀏覽器 |
-| JavaScript 語法檢查 | `npm run check`，依 package.json 所列檔案執行 |
+| JavaScript 語法檢查 | `npm run check`，自動涵蓋 `dist/`、`scripts/` 與 `tests/browser.js` |
 | Lint／格式檢查 | 未設定 linter 或 formatter；提交前執行 `git diff --check` |
 | 型別檢查 | 未設定 |
 | 建置 | `npm run build`，輸出 `.pages/` |
