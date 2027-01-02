@@ -1,6 +1,6 @@
 # 專案維護
 
-正式網站：https://bbyuu.github.io/CalculMabi/
+正式網站：https://bbyuu.github.io/mabi-calculator/
 
 | 檔案 | 用途 |
 | --- | --- |

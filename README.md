@@ -2,7 +2,7 @@
 
 繁體中文瑪奇玩家工具，提供技能修練與升段備料、聚能材料、星塵任務次數、特性升級需求、騎士團副技能修練時間計算、農場委託評估與讀書型技能升級查詢。
 
-[開啟網站](https://bbyuu.github.io/CalculMabi/)
+[開啟網站](https://bbyuu.github.io/mabi-calculator/)
 
 ## 功能
 

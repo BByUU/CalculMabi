@@ -1,6 +1,6 @@
 # 使用說明
 
-[開啟瑪奇小算盤](https://bbyuu.github.io/CalculMabi/)
+[開啟瑪奇小算盤](https://bbyuu.github.io/mabi-calculator/)
 
 ## 技能
 
