@@ -15,7 +15,7 @@
 - `dist/stardust.html`、`stardust-app.js`、`stardust-calculator.js`：星塵任務與獎勵計算。
 - `dist/traits.html`、`traits-app.js`、`traits-calculator.js`：特性等級、璞黎點、AP、結晶與每週上限週數。
 - `dist/knights.html`、`knights-app.js`、`knights-calculator.js`：騎士團副技能每級修練值、升級次數與時間。
-- `dist/farm.html`、`farm-app.js`、`farm-calculator.js`、`data/farm.json`：農場委託門檻、命中率與每日期望；資料由 MabiWork 農場分級腳本（lp7、check_all）匯出，作物價值為模型影子價格。
+- `dist/farm.html`、`farm-app.js`、`farm-calculator.js`、`data/farm.json`：農場委託門檻、命中率與每日期望；資料由 `mabi-unpack` 的農場分級腳本（lp7、check_all）匯出，作物價值為模型影子價格。
 - `dist/reading.html`、`reading.js`、`reading.css`：讀書型技能簡表與滑鼠、鍵盤、觸控取得詳情。
 - `dist/data/`：網站必要數據；`dist/assets/`：網站圖像；`dist/assets/fonts/`：自架字型子集。
 - `dist/skill-navigation.js`、`navigation.js`、`theme.js`：導覽及共用互動。
